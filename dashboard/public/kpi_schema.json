@@ -1,0 +1,986 @@
+{
+  "generatedAt": "2026-06-04T06:52:35.980Z",
+  "source": "Point perfo qualité_2025 (16).xlsm",
+  "sections": {
+    "S": "Sécurité",
+    "Q": "Qualité",
+    "C": "Coût",
+    "D": "Délai",
+    "P": "Personnel"
+  },
+  "weekly2025": {
+    "sheet": "Tableau de bord 2025",
+    "weeks": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09",
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S14",
+      "S15",
+      "S16",
+      "S17",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S22",
+      "S23",
+      "S24",
+      "S25",
+      "S26",
+      "S27",
+      "S28",
+      "S29",
+      "S30",
+      "S31",
+      "S32",
+      "S33",
+      "S34",
+      "S35",
+      "S36",
+      "S37",
+      "S38",
+      "S39",
+      "S40",
+      "S41",
+      "S42",
+      "S43",
+      "S44",
+      "S45",
+      "S46",
+      "S47",
+      "S48",
+      "S49",
+      "S50",
+      "S51",
+      "S52"
+    ],
+    "kpis": [
+      {
+        "rowIndex": 7,
+        "section": "S",
+        "pilote": "Pilote",
+        "name": "AT avec arrêt",
+        "objectif": 0,
+        "key": "s_at_avec_arret"
+      },
+      {
+        "rowIndex": 8,
+        "section": "S",
+        "pilote": "Pilote",
+        "name": "AT sans arrêt",
+        "objectif": 0,
+        "key": "s_at_sans_arret"
+      },
+      {
+        "rowIndex": 9,
+        "section": "S",
+        "pilote": "Pilote",
+        "name": "Incident environnemental",
+        "objectif": 0,
+        "key": "s_incident_environnemental"
+      },
+      {
+        "rowIndex": 10,
+        "section": "S",
+        "pilote": "LS",
+        "name": "Incident sur Moyens de ctrl",
+        "objectif": 0,
+        "key": "s_incident_sur_moyens_de_ctrl"
+      },
+      {
+        "rowIndex": 11,
+        "section": "Q",
+        "pilote": "Q client",
+        "name": "Nombre réclamation Client externe J - 1",
+        "objectif": 5,
+        "key": "q_nombre_reclamation_client_externe_j_1"
+      },
+      {
+        "rowIndex": 12,
+        "section": "Q",
+        "pilote": "Q client",
+        "name": "Nombre pièces Client externe J - 1",
+        "objectif": 25,
+        "key": "q_nombre_pieces_client_externe_j_1"
+      },
+      {
+        "rowIndex": 13,
+        "section": "Q",
+        "pilote": "KD",
+        "name": "Nombre réclamation Client interne J - 1",
+        "objectif": 5,
+        "key": "q_nombre_reclamation_client_interne_j_1"
+      },
+      {
+        "rowIndex": 14,
+        "section": "Q",
+        "pilote": "KD",
+        "name": "Nombre pièces Client interne J - 1",
+        "objectif": 25,
+        "key": "q_nombre_pieces_client_interne_j_1"
+      },
+      {
+        "rowIndex": 15,
+        "section": "Q",
+        "pilote": "FZ",
+        "name": "Rebut J - 1 profilé nbre pièce",
+        "objectif": null,
+        "key": "q_rebut_j_1_profile_nbre_piece"
+      },
+      {
+        "rowIndex": 16,
+        "section": "Q",
+        "pilote": "MAO",
+        "name": "Rebut J - 1 Alu PD nbre pièce",
+        "objectif": null,
+        "key": "q_rebut_j_1_alu_pd_nbre_piece"
+      },
+      {
+        "rowIndex": 17,
+        "section": "Q",
+        "pilote": "AN",
+        "name": "Rebut J - 1 Alu GD nbre pièce",
+        "objectif": null,
+        "key": "q_rebut_j_1_alu_gd_nbre_piece"
+      },
+      {
+        "rowIndex": 18,
+        "section": "Q",
+        "pilote": "AN",
+        "name": "Rebut J - 1 MD nbre pièce",
+        "objectif": null,
+        "key": "q_rebut_j_1_md_nbre_piece"
+      },
+      {
+        "rowIndex": 19,
+        "section": "Q",
+        "pilote": "RS",
+        "name": "Rebut J - 1 Tôl nbre pièce",
+        "objectif": null,
+        "key": "q_rebut_j_1_tol_nbre_piece"
+      },
+      {
+        "rowIndex": 20,
+        "section": "Q",
+        "pilote": "HA",
+        "name": "Rebut J - 1 Mont nbre pièce",
+        "objectif": null,
+        "key": "q_rebut_j_1_mont_nbre_piece"
+      },
+      {
+        "rowIndex": 21,
+        "section": "Q",
+        "pilote": "BN",
+        "name": "Rebut J - 1 STFGAT nbre pièce",
+        "objectif": null,
+        "key": "q_rebut_j_1_stfgat_nbre_piece"
+      },
+      {
+        "rowIndex": 22,
+        "section": "Q",
+        "pilote": "BN",
+        "name": "Rebut J - 1 FAI nbre pièce",
+        "objectif": null,
+        "key": "q_rebut_j_1_fai_nbre_piece"
+      },
+      {
+        "rowIndex": 23,
+        "section": "Q",
+        "pilote": "MM",
+        "name": "Evenements \"FNC type 2\" avec imputation MCD nbre pièce",
+        "objectif": null,
+        "key": "q_evenements_fnc_type_2_avec_imputation_mcd_nbre_piece"
+      },
+      {
+        "rowIndex": 24,
+        "section": "Q",
+        "pilote": "MM",
+        "name": "Rebut J - 1 Flux nbre pièce",
+        "objectif": null,
+        "key": "q_rebut_j_1_flux_nbre_piece"
+      },
+      {
+        "rowIndex": 25,
+        "section": "Q",
+        "pilote": "Auto",
+        "name": "Rebut J - 1 nbre pièce",
+        "objectif": null,
+        "key": "q_rebut_j_1_nbre_piece"
+      },
+      {
+        "rowIndex": 26,
+        "section": "Q",
+        "pilote": "NL",
+        "name": "Evenements Sous traitant TS J - 1",
+        "objectif": 10,
+        "key": "q_evenements_sous_traitant_ts_j_1"
+      },
+      {
+        "rowIndex": 27,
+        "section": "Q",
+        "pilote": "MM",
+        "name": "Evenements Sous traitant matière J - 1",
+        "objectif": 5,
+        "key": "q_evenements_sous_traitant_matiere_j_1"
+      },
+      {
+        "rowIndex": 28,
+        "section": "Q",
+        "pilote": "MRD",
+        "name": "Evenements Sous traitant Usi J - 1",
+        "objectif": 5,
+        "key": "q_evenements_sous_traitant_usi_j_1"
+      },
+      {
+        "rowIndex": 29,
+        "section": "C",
+        "pilote": "FZ",
+        "name": "Rebut J - 1 profilé sans couts FNC",
+        "objectif": 550,
+        "key": "c_rebut_j_1_profile_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 30,
+        "section": "C",
+        "pilote": "MAO",
+        "name": "Rebut J - 1 Alu PD sans couts FNC",
+        "objectif": 750,
+        "key": "c_rebut_j_1_alu_pd_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 31,
+        "section": "C",
+        "pilote": "AN",
+        "name": "Rebut J - 1 Alu GD sans couts FNC",
+        "objectif": 1800,
+        "key": "c_rebut_j_1_alu_gd_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 32,
+        "section": "C",
+        "pilote": "AN",
+        "name": "Rebut J - 1 MD sans couts FNC",
+        "objectif": 1050,
+        "key": "c_rebut_j_1_md_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 33,
+        "section": "C",
+        "pilote": "RS",
+        "name": "Rebut J - 1 Tôl sans couts FNC",
+        "objectif": 900,
+        "key": "c_rebut_j_1_tol_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 34,
+        "section": "C",
+        "pilote": "HA",
+        "name": "Rebut J - 1 Mont sans couts FNC",
+        "objectif": 700,
+        "key": "c_rebut_j_1_mont_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 35,
+        "section": "C",
+        "pilote": "BN",
+        "name": "Rebut J - 1 STFGAT sans couts FNC",
+        "objectif": 1025,
+        "key": "c_rebut_j_1_stfgat_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 36,
+        "section": "C",
+        "pilote": "BN",
+        "name": "Rebut J - 1 FAI sans couts FNC",
+        "objectif": 1375,
+        "key": "c_rebut_j_1_fai_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 37,
+        "section": "C",
+        "pilote": "MM",
+        "name": "Evenements \"FNC type 2\" avec imputation MCD sans couts FNC",
+        "objectif": 475,
+        "key": "c_evenements_fnc_type_2_avec_imputation_mcd_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 38,
+        "section": "C",
+        "pilote": "MM",
+        "name": "Rebut J - 1 Flux sans couts FNC",
+        "objectif": 200,
+        "key": "c_rebut_j_1_flux_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 39,
+        "section": "C",
+        "pilote": "Auto",
+        "name": "Cumul Rebut J - 1 sans couts FNC",
+        "objectif": 8825,
+        "key": "c_cumul_rebut_j_1_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 40,
+        "section": "C",
+        "pilote": "AS",
+        "name": "Cout zone quarantaine et PRITUN",
+        "objectif": 12000,
+        "key": "c_cout_zone_quarantaine_et_pritun"
+      },
+      {
+        "rowIndex": 41,
+        "section": "D",
+        "pilote": "MYM",
+        "name": "Eprouvettes usine (Taux de réalisation cumulé)",
+        "objectif": 1,
+        "key": "d_eprouvettes_usine_taux_de_realisation_cumule"
+      },
+      {
+        "rowIndex": 42,
+        "section": "D",
+        "pilote": "MYM",
+        "name": "Rapports éprouvettes usine (Taux de réception des rapports cumulé)",
+        "objectif": 1,
+        "key": "d_rapports_eprouvettes_usine_taux_de_reception_des_rapports_cumule"
+      },
+      {
+        "rowIndex": 43,
+        "section": "D",
+        "pilote": "FT",
+        "name": "Audit de poste (Taux d'avancement \"Réalisé J-1 / Prévu J-1\")",
+        "objectif": 1,
+        "key": "d_audit_de_poste_taux_d_avancement_realise_j_1_prevu_j_1"
+      },
+      {
+        "rowIndex": 44,
+        "section": "D",
+        "pilote": "MYM",
+        "name": "Surveillance procédés (Taux d'avancement \"Réalisé J-1 / Prévu J-1\")",
+        "objectif": 1,
+        "key": "d_surveillance_procedes_taux_d_avancement_realise_j_1_prevu_j_1"
+      },
+      {
+        "rowIndex": 45,
+        "section": "D",
+        "pilote": "Q client",
+        "name": "Containment QRQC client (Sous 48h) (Cumul Nbr QRQC non répondu sous 48h)",
+        "objectif": 0,
+        "key": "d_containment_qrqc_client_sous_48h_cumul_nbr_qrqc_non_repondu_sous_48h"
+      },
+      {
+        "rowIndex": 46,
+        "section": "D",
+        "pilote": "Q client",
+        "name": "PA QRQC client (Sous 10j) (Cumul Nbr QRQC non répondu sous 10j)",
+        "objectif": 0,
+        "key": "d_pa_qrqc_client_sous_10j_cumul_nbr_qrqc_non_repondu_sous_10j"
+      },
+      {
+        "rowIndex": 47,
+        "section": "D",
+        "pilote": "Q Frs",
+        "name": "Containment QRQC Frs (Sous 48h) (Cumul Nbr QRQC non répondu sous 48h)",
+        "objectif": 0,
+        "key": "d_containment_qrqc_frs_sous_48h_cumul_nbr_qrqc_non_repondu_sous_48h"
+      },
+      {
+        "rowIndex": 48,
+        "section": "D",
+        "pilote": "Q Frs",
+        "name": "PA QRQC Frs (Sous 10j) (Cumul Nbr QRQC non répondu sous 10j)",
+        "objectif": 5,
+        "key": "d_pa_qrqc_frs_sous_10j_cumul_nbr_qrqc_non_repondu_sous_10j"
+      },
+      {
+        "rowIndex": 49,
+        "section": "D",
+        "pilote": "AS",
+        "name": "LR client (nbre)",
+        "objectif": 0,
+        "key": "d_lr_client_nbre"
+      },
+      {
+        "rowIndex": 50,
+        "section": "D",
+        "pilote": "AS",
+        "name": "Immobilisation QUARANTAINE : Valeur d'immobilisation > 72h",
+        "objectif": 0,
+        "key": "d_immobilisation_quarantaine_valeur_d_immobilisation_72h"
+      },
+      {
+        "rowIndex": 51,
+        "section": "P",
+        "pilote": "FT",
+        "name": "Qualification contrôleurs",
+        "objectif": 1,
+        "key": "p_qualification_controleurs"
+      },
+      {
+        "rowIndex": 52,
+        "section": "P",
+        "pilote": "FT",
+        "name": "Qualification délegation (Logistique)",
+        "objectif": 1,
+        "key": "p_qualification_delegation_logistique"
+      },
+      {
+        "rowIndex": 53,
+        "section": "P",
+        "pilote": "MYM",
+        "name": "Qualification op",
+        "objectif": 1,
+        "key": "p_qualification_op"
+      },
+      {
+        "rowIndex": 54,
+        "section": "P",
+        "pilote": "Pilote",
+        "name": "Absentéisme",
+        "objectif": 0,
+        "key": "p_absenteisme"
+      }
+    ]
+  },
+  "monthly2026": {
+    "canonicalSheet": "Janvier 2026",
+    "months": [
+      {
+        "key": "2026-01",
+        "label": "Janvier 2026",
+        "sheet": "Janvier 2026"
+      },
+      {
+        "key": "2026-02",
+        "label": "Février 2026",
+        "sheet": "Fevrier 2026"
+      },
+      {
+        "key": "2026-03",
+        "label": "Mars 2026",
+        "sheet": "MARS 2026"
+      },
+      {
+        "key": "2026-04",
+        "label": "Avril 2026",
+        "sheet": "AVRIL 2026"
+      },
+      {
+        "key": "2026-05",
+        "label": "Mai 2026",
+        "sheet": "Mai 2026"
+      },
+      {
+        "key": "2026-06",
+        "label": "Juin 2026",
+        "sheet": "JUIN 2026"
+      }
+    ],
+    "kpis": [
+      {
+        "rowIndex": 5,
+        "section": "S",
+        "pilote": "Pilote",
+        "name": "AT avec ou sans arrêt équipe qualité",
+        "objectif": 0,
+        "objectifRaw": "0",
+        "key": "s_at_avec_ou_sans_arret_equipe_qualite"
+      },
+      {
+        "rowIndex": 6,
+        "section": "S",
+        "pilote": "Pilote",
+        "name": "Incident environnemental qualité",
+        "objectif": 0,
+        "objectifRaw": "0",
+        "key": "s_incident_environnemental_qualite"
+      },
+      {
+        "rowIndex": 7,
+        "section": "S",
+        "pilote": "LS",
+        "name": "Incident sur Moyens de ctrl",
+        "objectif": 0,
+        "objectifRaw": "0",
+        "key": "s_incident_sur_moyens_de_ctrl"
+      },
+      {
+        "rowIndex": 8,
+        "section": "Q",
+        "pilote": "Pilote",
+        "name": "Livraison Cumulé de mois",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_livraison_cumule_de_mois"
+      },
+      {
+        "rowIndex": 9,
+        "section": "Q",
+        "pilote": "Auto",
+        "name": "PPM ext (Non collaboré)",
+        "objectif": 700,
+        "objectifRaw": "700",
+        "key": "q_ppm_ext_non_collabore"
+      },
+      {
+        "rowIndex": 10,
+        "section": "Q",
+        "pilote": "Q client",
+        "name": "CEP : Nombre réclamation Client externe J - 1",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "q_cep_nombre_reclamation_client_externe_j_1"
+      },
+      {
+        "rowIndex": 11,
+        "section": "Q",
+        "pilote": "Q client",
+        "name": "Nombre pièces Client externe J - 1",
+        "objectif": 5,
+        "objectifRaw": "5",
+        "key": "q_nombre_pieces_client_externe_j_1"
+      },
+      {
+        "rowIndex": 12,
+        "section": "Q",
+        "pilote": "MAO",
+        "name": "Nombre réclamation Client interne J - 1",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "q_nombre_reclamation_client_interne_j_1"
+      },
+      {
+        "rowIndex": 13,
+        "section": "Q",
+        "pilote": "MAO",
+        "name": "Nombre pièces Client interne J - 1",
+        "objectif": 5,
+        "objectifRaw": "5",
+        "key": "q_nombre_pieces_client_interne_j_1"
+      },
+      {
+        "rowIndex": 14,
+        "section": "Q",
+        "pilote": "FZ",
+        "name": "Rebut J - 1 profilé nbre pièce",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_rebut_j_1_profile_nbre_piece"
+      },
+      {
+        "rowIndex": 15,
+        "section": "Q",
+        "pilote": "AN",
+        "name": "Rebut J - 1 Alu PD nbre pièce",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_rebut_j_1_alu_pd_nbre_piece"
+      },
+      {
+        "rowIndex": 16,
+        "section": "Q",
+        "pilote": "NJ",
+        "name": "Rebut J - 1 Alu GD nbre pièce",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_rebut_j_1_alu_gd_nbre_piece"
+      },
+      {
+        "rowIndex": 17,
+        "section": "Q",
+        "pilote": "NJ",
+        "name": "Rebut J - 1 MD nbre pièce",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_rebut_j_1_md_nbre_piece"
+      },
+      {
+        "rowIndex": 18,
+        "section": "Q",
+        "pilote": "RS",
+        "name": "Rebut J - 1 Tôl nbre pièce",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_rebut_j_1_tol_nbre_piece"
+      },
+      {
+        "rowIndex": 19,
+        "section": "Q",
+        "pilote": "HA",
+        "name": "Rebut J - 1 Mont nbre pièce",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_rebut_j_1_mont_nbre_piece"
+      },
+      {
+        "rowIndex": 20,
+        "section": "Q",
+        "pilote": "TBD",
+        "name": "Rebut J - 1 STFGAT nbre pièce",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_rebut_j_1_stfgat_nbre_piece"
+      },
+      {
+        "rowIndex": 21,
+        "section": "Q",
+        "pilote": "TBD",
+        "name": "Rebut J - 1 FAI nbre pièce",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_rebut_j_1_fai_nbre_piece"
+      },
+      {
+        "rowIndex": 22,
+        "section": "Q",
+        "pilote": "MM",
+        "name": "Evenements \"FNC type 1\" avec imputation MCD nbre pièce",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_evenements_fnc_type_1_avec_imputation_mcd_nbre_piece"
+      },
+      {
+        "rowIndex": 23,
+        "section": "Q",
+        "pilote": "MM",
+        "name": "Rebut J - 1 Flux nbre pièce",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_rebut_j_1_flux_nbre_piece"
+      },
+      {
+        "rowIndex": 24,
+        "section": "Q",
+        "pilote": "Auto",
+        "name": "Total Rebut J - 1 nbre pièce Interne",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "q_total_rebut_j_1_nbre_piece_interne"
+      },
+      {
+        "rowIndex": 25,
+        "section": "Q",
+        "pilote": "NL",
+        "name": "CEP externe (Fournisseurs TS)",
+        "objectif": 5,
+        "objectifRaw": "5",
+        "key": "q_cep_externe_fournisseurs_ts"
+      },
+      {
+        "rowIndex": 26,
+        "section": "Q",
+        "pilote": "MM",
+        "name": "Evenements Sous traitant matière J - 1",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "q_evenements_sous_traitant_matiere_j_1"
+      },
+      {
+        "rowIndex": 27,
+        "section": "Q",
+        "pilote": "MJ",
+        "name": "Evenements Sous traitant Usi J - 1",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "q_evenements_sous_traitant_usi_j_1"
+      },
+      {
+        "rowIndex": 28,
+        "section": "C",
+        "pilote": "FZ",
+        "name": "Rebut J - 1 profilé sans couts FNC",
+        "objectif": 399,
+        "objectifRaw": "399",
+        "key": "c_rebut_j_1_profile_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 29,
+        "section": "C",
+        "pilote": "AN",
+        "name": "Rebut J - 1 Alu PD sans couts FNC",
+        "objectif": 330,
+        "objectifRaw": "330",
+        "key": "c_rebut_j_1_alu_pd_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 30,
+        "section": "C",
+        "pilote": "NJ",
+        "name": "Rebut J - 1 Alu GD sans couts FNC",
+        "objectif": 121,
+        "objectifRaw": "121",
+        "key": "c_rebut_j_1_alu_gd_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 31,
+        "section": "C",
+        "pilote": "NJ",
+        "name": "Rebut J - 1 MD sans couts FNC",
+        "objectif": 159,
+        "objectifRaw": "159",
+        "key": "c_rebut_j_1_md_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 32,
+        "section": "C",
+        "pilote": "RS",
+        "name": "Rebut J - 1 Tôl sans couts FNC",
+        "objectif": 98,
+        "objectifRaw": "98",
+        "key": "c_rebut_j_1_tol_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 33,
+        "section": "C",
+        "pilote": "HA",
+        "name": "Rebut J - 1 Mont sans couts FNC",
+        "objectif": 119,
+        "objectifRaw": "119",
+        "key": "c_rebut_j_1_mont_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 34,
+        "section": "C",
+        "pilote": "TBD",
+        "name": "Rebut J - 1 STFGAT sans couts FNC",
+        "objectif": 39,
+        "objectifRaw": "39",
+        "key": "c_rebut_j_1_stfgat_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 35,
+        "section": "C",
+        "pilote": "TBD",
+        "name": "Rebut J - 1 FAI sans couts FNC",
+        "objectif": 138,
+        "objectifRaw": "138",
+        "key": "c_rebut_j_1_fai_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 36,
+        "section": "C",
+        "pilote": "MM",
+        "name": "Evenements \"FNC type 1\" avec imputation MCD sans couts FNC",
+        "objectif": 75,
+        "objectifRaw": "75",
+        "key": "c_evenements_fnc_type_1_avec_imputation_mcd_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 37,
+        "section": "C",
+        "pilote": "MM",
+        "name": "Rebut J - 1 Flux sans couts FNC",
+        "objectif": 75,
+        "objectifRaw": "75",
+        "key": "c_rebut_j_1_flux_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 38,
+        "section": "C",
+        "pilote": "Auto",
+        "name": "Cumul Rebut J - 1 sans couts FNC",
+        "objectif": 1553,
+        "objectifRaw": "1553",
+        "key": "c_cumul_rebut_j_1_sans_couts_fnc"
+      },
+      {
+        "rowIndex": 39,
+        "section": "C",
+        "pilote": "AS",
+        "name": "Cout zone quarantaine et PRITUN",
+        "objectif": null,
+        "objectifRaw": "12 K€",
+        "key": "c_cout_zone_quarantaine_et_pritun"
+      },
+      {
+        "rowIndex": 40,
+        "section": "C",
+        "pilote": "MRD",
+        "name": "Nombre D'OF en quarantiane (PRI01)",
+        "objectif": 20,
+        "objectifRaw": "20",
+        "key": "c_nombre_d_of_en_quarantiane_pri01"
+      },
+      {
+        "rowIndex": 41,
+        "section": "C",
+        "pilote": "MRD",
+        "name": "Nombre D'OF en quarantaine (PRI01) > 72h",
+        "objectif": 10,
+        "objectifRaw": "10",
+        "key": "c_nombre_d_of_en_quarantaine_pri01_72h"
+      },
+      {
+        "rowIndex": 42,
+        "section": "C",
+        "pilote": "MRD",
+        "name": "Nombre des gammes netoyer",
+        "objectif": 5,
+        "objectifRaw": "5",
+        "key": "c_nombre_des_gammes_netoyer"
+      },
+      {
+        "rowIndex": 43,
+        "section": "C",
+        "pilote": "MRD",
+        "name": "Nombre des OF's Sortie des retour client",
+        "objectif": 5,
+        "objectifRaw": "5",
+        "key": "c_nombre_des_of_s_sortie_des_retour_client"
+      },
+      {
+        "rowIndex": 44,
+        "section": "D",
+        "pilote": "MYM",
+        "name": "Eprouvettes usine (Taux de réalisation cumulé)",
+        "objectif": null,
+        "objectifRaw": "TBD",
+        "key": "d_eprouvettes_usine_taux_de_realisation_cumule"
+      },
+      {
+        "rowIndex": 45,
+        "section": "D",
+        "pilote": "MYM",
+        "name": "Rapports éprouvettes usine (Taux de réception des rapports cumulé)",
+        "objectif": null,
+        "objectifRaw": "TBD",
+        "key": "d_rapports_eprouvettes_usine_taux_de_reception_des_rapports_cumule"
+      },
+      {
+        "rowIndex": 46,
+        "section": "D",
+        "pilote": "TBD",
+        "name": "Audit de poste (Taux d'avancement \"Réalisé J-1 / Prévu J-1\")",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "d_audit_de_poste_taux_d_avancement_realise_j_1_prevu_j_1"
+      },
+      {
+        "rowIndex": 47,
+        "section": "D",
+        "pilote": "MYM",
+        "name": "Surveillance procédés (Taux d'avancement \"Réalisé J-1 / Prévu J-1\")",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "d_surveillance_procedes_taux_d_avancement_realise_j_1_prevu_j_1"
+      },
+      {
+        "rowIndex": 48,
+        "section": "D",
+        "pilote": "Q client",
+        "name": "Containment QRQC Client (Cumul non répondu sous 48h)",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "d_containment_qrqc_client_cumul_non_repondu_sous_48h"
+      },
+      {
+        "rowIndex": 49,
+        "section": "D",
+        "pilote": "Q client",
+        "name": "PA QRQC Client (Cumul non répondu sous 10j)",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "d_pa_qrqc_client_cumul_non_repondu_sous_10j"
+      },
+      {
+        "rowIndex": 50,
+        "section": "D",
+        "pilote": "Q Frs",
+        "name": "Containment QRQC Frs (Cumul non répondu sous 48h)",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "d_containment_qrqc_frs_cumul_non_repondu_sous_48h"
+      },
+      {
+        "rowIndex": 51,
+        "section": "D",
+        "pilote": "Q Frs",
+        "name": "PA QRQC Frs (Cumul non répondu sous 10j)",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "d_pa_qrqc_frs_cumul_non_repondu_sous_10j"
+      },
+      {
+        "rowIndex": 52,
+        "section": "D",
+        "pilote": "AS",
+        "name": "Litige Rec client (nbre)",
+        "objectif": 0,
+        "objectifRaw": "0",
+        "key": "d_litige_rec_client_nbre"
+      },
+      {
+        "rowIndex": 53,
+        "section": "D",
+        "pilote": "AS",
+        "name": "Immobilisation QUARANTAINE : Valeur d'immobilisation > 72h",
+        "objectif": 0,
+        "objectifRaw": "0",
+        "key": "d_immobilisation_quarantaine_valeur_d_immobilisation_72h"
+      },
+      {
+        "rowIndex": 54,
+        "section": "P",
+        "pilote": "TBD",
+        "name": "Qualification contrôleurs",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "p_qualification_controleurs"
+      },
+      {
+        "rowIndex": 55,
+        "section": "P",
+        "pilote": "TBD",
+        "name": "Qualification délegation (Logistique)",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "p_qualification_delegation_logistique"
+      },
+      {
+        "rowIndex": 56,
+        "section": "P",
+        "pilote": "MYM",
+        "name": "Qualification op",
+        "objectif": 1,
+        "objectifRaw": "1",
+        "key": "p_qualification_op"
+      },
+      {
+        "rowIndex": 57,
+        "section": "P",
+        "pilote": "Pilote",
+        "name": "Absentéisme",
+        "objectif": 0,
+        "objectifRaw": "0",
+        "key": "p_absenteisme"
+      },
+      {
+        "rowIndex": 61,
+        "section": "P",
+        "pilote": "DK",
+        "name": "Nombre d'OFs en cours CTR Finals en PDR",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "p_nombre_d_ofs_en_cours_ctr_finals"
+      },
+      {
+        "rowIndex": 62,
+        "section": "P",
+        "pilote": "DK",
+        "name": "Nombre d'OFs en cours CTR Finals en PDR",
+        "objectif": null,
+        "objectifRaw": "NA",
+        "key": "p_nombre_d_ofs_en_cours_ctr_finals_en_pdr"
+      }
+    ]
+  }
+}
