@@ -2,10 +2,6 @@
 <!doctype html>
 <html lang="fr">
     <head>
-        <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-        <meta http-equiv="Pragma" content="no-cache">
-        <meta http-equiv="Expires" content="0">
-        <meta name="last-modified" content="2026-06-05 11:06:33">
         <script>
             // ════════════════════════════════════════════════════════════════════
             // KPI SOURCE GUARD
@@ -165,6 +161,9 @@
         <!-- Reports page: PDF (html2pdf) and PPTX (PptxGenJS) exporters. Loaded once globally. -->
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
+        <!-- docx generation -->
+        <script src="https://unpkg.com/docx@8.5.0/build/index.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
         <style>
             @import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;500;600&display=swap");
             :root {
@@ -3345,35 +3344,27 @@
                 position: fixed;
                 inset: 0;
                 z-index: 99999;
-                background: radial-gradient(ellipse at center, #0a0f1a 0%, #020408 100%);
+                background: var(--bg);
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 font-family: "Inter", sans-serif;
-                animation: fadeIn 0.5s ease;
-            }
-            @keyframes fadeIn {
-                from { opacity: 0; }
-                to { opacity: 1; }
             }
             #authScreen.hidden {
                 display: none;
             }
             .auth-card {
-                background: linear-gradient(135deg, rgba(15, 22, 35, 0.95) 0%, rgba(8, 12, 20, 0.98) 100%);
-                border: 1px solid rgba(0, 212, 255, 0.15);
-                border-radius: 20px;
-                padding: 3rem 3.5rem;
-                width: min(520px, 92vw);
+                background: var(--surface);
+                border: 1px solid var(--border-glow);
+                border-radius: 24px;
+                padding: 1.5rem 1.8rem 2rem;
+                width: min(480px, 92vw);
                 max-height: 96vh;
                 overflow-y: auto;
                 box-shadow:
                     0 30px 80px rgba(0, 0, 0, 0.7),
-                    0 0 60px rgba(0, 212, 255, 0.15),
-                    0 0 40px rgba(0, 212, 255, 0.1);
+                    0 0 60px rgba(0, 212, 255, 0.05);
                 position: relative;
-                backdrop-filter: blur(20px);
-                -webkit-backdrop-filter: blur(20px);
             }
             .auth-card::before {
                 content: "";
@@ -3391,11 +3382,46 @@
             .auth-logo img {
                 height: 40px;
             }
-            .auth-logo-text { font-family: "Syne", sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--text); letter-spacing: 2px; margin-top: 0.5rem; text-shadow: 0 0 30px rgba(0, 212, 255, 0.3); }
-            .auth-logo-sub { font-family: "JetBrains Mono", monospace; font-size: 0.8rem; color: var(--accent); letter-spacing: 3px; margin-top: 0.3rem; }
-            .auth-dept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
-            .auth-dept-btn { padding: 1.25rem 0.75rem; border-radius: 16px; border: 1px solid rgba(0, 212, 255, 0.1); background: linear-gradient(135deg, rgba(15, 22, 35, 0.8) 0%, rgba(8, 12, 20, 0.9) 100%); color: var(--text-muted); font-size: 0.85rem; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
-            .auth-dept-btn:hover { border-color: var(--accent); color: var(--accent); background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(0, 102, 255, 0.15) 100%); transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2); }
+            .auth-logo-text {
+                font-family: "Syne", sans-serif;
+                font-size: 1.05rem;
+                font-weight: 800;
+                color: var(--accent);
+                letter-spacing: 1px;
+                margin-top: 0.4rem;
+            }
+            .auth-logo-sub {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 0.65rem;
+                color: var(--text-muted);
+                letter-spacing: 2px;
+                margin-top: 0.2rem;
+            }
+            .auth-dept-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.4rem;
+                margin-bottom: 0.9rem;
+            }
+            .auth-dept-btn {
+                padding: 0.5rem 0.5rem;
+                border-radius: 10px;
+                border: 1px solid var(--border);
+                background: var(--surface2);
+                color: var(--text-muted);
+                font-size: 0.72rem;
+                font-weight: 600;
+                cursor: pointer;
+                text-align: center;
+                transition: all 0.2s;
+                position: relative;
+                user-select: none;
+            }
+            .auth-dept-btn:hover {
+                border-color: rgba(0, 212, 255, 0.35);
+                color: var(--text);
+                background: rgba(0, 212, 255, 0.06);
+            }
             .auth-dept-btn.selected {
                 border-color: var(--accent);
                 color: var(--accent);
@@ -4775,24 +4801,31 @@
                 </div>
 
                 <div class="auth-field">
-                    <label>Votre nom</label>
+                    <label>Identifiant</label>
                     <input
                         type="text"
                         id="authUser"
-                        placeholder="Entrez votre nom complet"
+                        placeholder="nom.prenom"
                         autocomplete="username"
+                        onkeydown="
+                            if (event.key === 'Enter')
+                                document.getElementById('authPass').focus();
+                        "
+                    />
+                </div>
+                <div class="auth-field">
+                    <label>Mot de passe</label>
+                    <input
+                        type="password"
+                        id="authPass"
+                        placeholder="••••••••"
+                        autocomplete="current-password"
                         onkeydown="if (event.key === 'Enter') doLogin();"
-                        style="font-size: 1.1rem; padding: 0.9rem;"
                     />
                 </div>
 
-                <div style="text-align: center; margin: 1.5rem 0; color: var(--text-muted); font-size: 0.85rem;">
-                    <p style="margin: 0;">🔐 Connexion simplifiée - Mot de passe non requis</p>
-                    <p style="margin: 0.5rem 0 0; opacity: 0.7;">Sélectionnez votre département et entrez votre nom pour accéder</p>
-                </div>
-
-                <button class="auth-btn" onclick="doLogin()" style="font-size: 1.2rem; padding: 1rem; margin-top: 1rem;">
-                    🚀 Entrer
+                <button class="auth-btn" onclick="doLogin()">
+                    🔐 Connexion
                 </button>
                 <div class="auth-error" id="authError"></div>
             </div>
@@ -5121,6 +5154,7 @@
                             </div>
                         </div>
                     </div>
+
                     <button
                         class="nav-tab"
                         data-nav-target="saisie"
@@ -5205,56 +5239,6 @@
                             data-nav-target="source"
                             type="button"
                         >
-                            ⚙️ Plus
-                        </button>
-                        <div class="nav-drop-menu">
-                            <div
-                                class="nav-drop-item"
-                                onclick="
-                                    nav(
-                                        'vision',
-                                        document.querySelector(
-                                            '.topbar .nav-tab[data-nav-target=&quot;source&quot;]',
-                                        ),
-                                    )
-                                "
-                            >
-                                Vision Mensuelle
-                            </div>
-                            <div
-                                class="nav-drop-item"
-                                onclick="
-                                    nav(
-                                        'source',
-                                        document.querySelector(
-                                            '.topbar .nav-tab[data-nav-target=&quot;source&quot;]',
-                                        ),
-                                    )
-                                "
-                            >
-                                Source
-                            </div>
-                            <div
-                                class="nav-drop-item"
-                                onclick="
-                                    nav(
-                                        'config',
-                                        document.querySelector(
-                                            '.topbar .nav-tab[data-nav-target=&quot;source&quot;]',
-                                        ),
-                                    )
-                                "
-                            >
-                                Configuration
-                            </div>
-                        </div>
-                    </div>
-                    <div class="nav-dropdown">
-                        <button
-                            class="nav-tab"
-                            data-nav-target="source"
-                            type="button"
-                        >
                             📚 Pages
                         </button>
                         <div class="nav-drop-menu">
@@ -5295,7 +5279,7 @@
                                     )
                                 "
                             >
-                                Prédictions IA
+                                Prédictions 
                             </div>
                             <div
                                 class="nav-drop-item"
@@ -5335,19 +5319,6 @@
                                 "
                             >
                                 Rebut Interne
-                            </div>
-                            <div
-                                class="nav-drop-item"
-                                onclick="
-                                    nav(
-                                        'vision',
-                                        document.querySelector(
-                                            '.topbar .nav-tab[data-nav-target=&quot;source&quot;]',
-                                        ),
-                                    )
-                                "
-                            >
-                                Vision Mensuelle
                             </div>
                             <div
                                 class="nav-drop-item"
@@ -5458,18 +5429,6 @@
                         ☰
                     </button>
 
-                    <!-- Theme / Apparence -->
-                    <div
-                        id="themeLauncherBtn"
-                        onclick="toggleThemePanel(event)"
-                        title="Apparence (thème · accent · mode présentation)"
-                        class="tb-icon-pill"
-                        onmouseover="this.classList.add('tb-icon-pill-hover')"
-                        onmouseout="this.classList.remove('tb-icon-pill-hover')"
-                    >
-                        <span style="font-size: 15px">🎨</span>
-                    </div>
-
                     <!-- Meeting Timer -->
                     <div
                         id="meetingTimerWidget"
@@ -5535,77 +5494,9 @@
                             >Ctrl+K</span
                         >
                     </div>
-
-                    <!-- Export -->
-                    <div style="position: relative">
-                        <div
-                            onclick="toggleExportMenu()"
-                            title="Exporter"
-                            class="tb-icon-pill"
-                            onmouseover="
-                                this.classList.add('tb-icon-pill-hover')
-                            "
-                            onmouseout="
-                                this.classList.remove('tb-icon-pill-hover')
-                            "
-                        >
-                            <span style="font-size: 15px">📤</span>
-                        </div>
-                        <div class="export-menu" id="exportMenu">
-                            <div
-                                class="export-item"
-                                onclick="exportData('pdf')"
-                            >
-                                📄 PDF Rapport
-                            </div>
-                            <div
-                                class="export-item"
-                                onclick="exportData('excel')"
-                            >
-                                📈 Excel Export
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </header>
             <nav class="topbar-nav"></nav>
-
-            <!-- ═══════════════════════════════════════════════════════════════════
-                 THEME PANEL — popover for light/dark · accent · presentation mode
-                 ═══════════════════════════════════════════════════════════════════ -->
-            <div id="themePanel" role="dialog" aria-label="Apparence">
-                <div class="tp-section">
-                    <div class="tp-label">Thème</div>
-                    <div class="tp-row">
-                        <div class="tp-chip" data-theme-btn="dark"  onclick="setTheme('dark')">🌙 Sombre</div>
-                        <div class="tp-chip" data-theme-btn="light" onclick="setTheme('light')">☀️ Clair</div>
-                    </div>
-                </div>
-                <div class="tp-section">
-                    <div class="tp-label">Couleur d'accent</div>
-                    <div class="tp-row" style="justify-content:flex-start;gap:10px;">
-                        <div class="tp-dot" data-accent-btn="cyan"   style="background:#00d4ff" onclick="setAccent('cyan')"   title="Cyan"></div>
-                        <div class="tp-dot" data-accent-btn="orange" style="background:#ffaa00" onclick="setAccent('orange')" title="Orange"></div>
-                        <div class="tp-dot" data-accent-btn="pink"   style="background:#ff3d8b" onclick="setAccent('pink')"   title="Rose"></div>
-                        <div class="tp-dot" data-accent-btn="green"  style="background:#00ff9d" onclick="setAccent('green')"  title="Vert"></div>
-                        <div class="tp-dot" data-accent-btn="violet" style="background:#8b5cf6" onclick="setAccent('violet')" title="Violet"></div>
-                    </div>
-                </div>
-                <div class="tp-section">
-                    <div class="tp-label">Mode présentation</div>
-                    <div class="tp-switch" id="presentationSwitch" onclick="togglePresentation()">
-                        <span>Affichage projecteur</span>
-                        <span class="knob"></span>
-                    </div>
-                    <div style="font-size:10px;color:var(--text-muted);margin-top:6px;line-height:1.4;">
-                        Masque la barre latérale et agrandit le contenu — idéal pour une démo en salle.
-                    </div>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border);">
-                    <button onclick="resetTheme()" style="background:none;border:none;color:var(--text-muted);font-size:11px;cursor:pointer;font-family:inherit;">↺ Réinitialiser</button>
-                    <button onclick="toggleThemePanel()" style="background:var(--accent);color:#02101a;border:none;padding:6px 12px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">Fermer</button>
-                </div>
-            </div>
 
             <aside class="sidebar">
                 <div class="sidebar-nav-block">
@@ -5840,10 +5731,6 @@
                     <div class="ph">
                         <div class="ph-left">
                             <h2>⚡ SQCDP Dashboard</h2>
-                            <p>
-                                <span class="ifs-sync">⬡ EXCEL SYNC</span
-                                ><span id="currentDate">--</span>
-                            </p>
                         </div>
                         <div class="ph-right">
                             <button
@@ -5899,27 +5786,6 @@
                                 style="font-size: 0.7rem"
                             >
                                 🔄 Reset valeurs
-                            </button>
-                            <button
-                                onclick="exportToPowerPoint()"
-                                style="
-                                    padding: 0.38rem 0.85rem;
-                                    font-size: 0.7rem;
-                                    background: linear-gradient(
-                                        135deg,
-                                        #c2410c,
-                                        #ea580c
-                                    );
-                                    color: #fff;
-                                    font-weight: 600;
-                                    border: none;
-                                    border-radius: 7px;
-                                    cursor: pointer;
-                                    font-family: &quot;Syne&quot;, sans-serif;
-                                "
-                                title="Export PowerPoint"
-                            >
-                                📊 Export PPTX
                             </button>
                             <button
                                 class="btn btn-primary"
@@ -9245,7 +9111,29 @@
                             ></div>
                         </div>
 
-                        <div class="chart-card" style="padding: 1rem">
+                        <div class="chart-card" style="padding: 1rem; position: relative">
+                            <button
+                                onclick="window.expandCepExterneChart(event)"
+                                title="Agrandir le graphique"
+                                style="
+                                    position: absolute;
+                                    top: 8px;
+                                    right: 8px;
+                                    z-index: 100;
+                                    background: rgba(8, 12, 20, 0.9);
+                                    border: 1.5px solid rgba(0, 212, 255, 0.5);
+                                    color: rgba(0, 212, 255, 0.95);
+                                    border-radius: 7px;
+                                    width: 28px;
+                                    height: 28px;
+                                    cursor: pointer;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                "
+                            >
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                            </button>
                             <div
                                 class="chart-header"
                                 style="margin-bottom: 0.75rem"
@@ -10760,6 +10648,10 @@
                     </div>
                 </div>
 
+
+
+
+
                 <!-- ════════════════════════════════════════════════════════════
                      PAGE: SAISIE (Phase 3) — Excel-mirroring KPI data entry
                      - Tabs: 2025 (weekly S01..S52) + Janv..Mai 2026 (history, read-only)
@@ -11132,6 +11024,7 @@
                 </div>
 
                 <script src="kpi_definitions.js"></script>
+                <script src="firestore_kpi_adapter.js"></script>
                 <script type="module">
                     let firestoreMod = null;
                     async function loadFirestore() {
@@ -11199,33 +11092,6 @@
                     let currentPeriodId = "2026-" + String(CUR_M).padStart(2,"0");
                     let currentUnsubscribe = null;
                     let entriesMap = new Map(); // key = `${period}|${kpiRow}|${col}` → entry doc
-                
-                // Inject sample data for demonstration
-                function injectSampleData() {
-                    const sampleEntries = [
-                        // Sample data for current period
-                        { period: currentPeriodId, row: 7, col: "2026-06-01", value: "5", author: "System", authorUid: "system", timestamp: new Date() },
-                        { period: currentPeriodId, row: 8, col: "2026-06-01", value: "2", author: "System", authorUid: "system", timestamp: new Date() },
-                        { period: currentPeriodId, row: 11, col: "2026-06-01", value: "3", author: "System", authorUid: "system", timestamp: new Date() },
-                        { period: currentPeriodId, row: 12, col: "2026-06-01", value: "15", author: "System", authorUid: "system", timestamp: new Date() },
-                        { period: currentPeriodId, row: 13, col: "2026-06-01", value: "4", author: "System", authorUid: "system", timestamp: new Date() },
-                        { period: currentPeriodId, row: 14, col: "2026-06-01", value: "20", author: "System", authorUid: "system", timestamp: new Date() },
-                        { period: currentPeriodId, row: 7, col: "2026-06-02", value: "3", author: "System", authorUid: "system", timestamp: new Date() },
-                        { period: currentPeriodId, row: 8, col: "2026-06-02", value: "1", author: "System", authorUid: "system", timestamp: new Date() },
-                        { period: currentPeriodId, row: 11, col: "2026-06-02", value: "4", author: "System", authorUid: "system", timestamp: new Date() },
-                        { period: currentPeriodId, row: 12, col: "2026-06-02", value: "18", author: "System", authorUid: "system", timestamp: new Date() },
-                    ];
-                    
-                    sampleEntries.forEach(entry => {
-                        const key = cellKey(entry.period, entry.row, entry.col);
-                        entriesMap.set(key, entry);
-                    });
-                    
-                    console.log("Sample data injected:", sampleEntries.length, "entries");
-                }
-                
-                // Call sample data injection on load
-                injectSampleData();
                     let usersCache = new Map(); // uid → profile
 
                     // ----- DOM refs (resolved lazily; this script may run before nav to page) -----
@@ -11253,8 +11119,8 @@
                     function canEditCurrent() {
                         const p = periodById(currentPeriodId);
                         if (!p) return false;
-                        // Allow editing with simplified auth (name + department) or Firebase auth
-                        if (p.editable) return !!(window.fbCurrentUser || window.simpleAuthUser);
+                        // Editing requires a Firebase-authenticated user
+                        if (p.editable) return !!window.fbCurrentUser;
                         return isAdmin();
                     }
 
@@ -11287,17 +11153,20 @@
                         const empty = $("saisieEmpty");
                         const sub = $("saisieSubtitle");
                         if (!wrap) return;
-                        const defs = window.KPI_DEFINITIONS;
+                        const p = periodById(currentPeriodId);
+                        if (!p) return;
+                        // 2025 weekly periods use the legacy schema (rows 7-54);
+                        // 2026+ monthly periods use the canonical 2026 schema (rows 5-64)
+                        const isWeekly = p.kind === "weekly";
+                        const defs = isWeekly ? window.KPI_DEFINITIONS : (window.KPI_DEFINITIONS_2026 || window.KPI_DEFINITIONS);
                         if (!defs || !defs.length) {
                             wrap.innerHTML = '<div class="saisie-empty">⚠ kpi_definitions.js non chargé</div>';
                             return;
                         }
-                        const p = periodById(currentPeriodId);
-                        if (!p) return;
                         if (sub) sub.textContent = (p.editable ? "Saisie active · " : "Historique · ") + p.label;
 
                         const collapsed = getCollapsedSet();
-                        const sections = (window.KPI_SECTIONS) || {};
+                        const sections = (isWeekly ? window.KPI_SECTIONS : (window.KPI_SECTIONS_2026 || window.KPI_SECTIONS)) || {};
                         const visionLabel = p.kind === "weekly" ? "Total Année" : `Vision M`;
                         const objMLabel = p.kind === "weekly" ? "Obj Annuel" : "Obj M";
 
@@ -11316,7 +11185,7 @@
                         html += `<th class="col-objm">${objMLabel}</th>`;
                         html += '</tr></thead><tbody>';
 
-                        const sectionOrder = ["S","Q","C","D","P"];
+                        const sectionOrder = ["S","Q","C","D","P","X"];
                         const totalColCount = 4 + p.cols.length + 2;
                         sectionOrder.forEach(secKey => {
                             const ks = groups[secKey] || [];
@@ -11450,9 +11319,9 @@
                     }
 
                     async function writeCell(periodId, row, col, rawVal) {
-                        // Allow writing with simple auth or Firebase auth
-                        if (!window.fbDb || (!window.fbCurrentUser && !window.simpleAuthUser)) {
-                            toastSaisie("Non connecté (mode preview)", "error");
+                        // Writing requires a Firebase-authenticated user
+                        if (!window.fbDb || !window.fbCurrentUser) {
+                            toastSaisie("Non connecté", "error");
                             return;
                         }
                         const { doc, setDoc, deleteDoc, serverTimestamp } = await loadFirestore();
@@ -11495,7 +11364,8 @@
                         const key = cellKey(td.dataset.period, +td.dataset.row, td.dataset.col);
                         const entry = entriesMap.get(key);
                         noteCtx = { period: td.dataset.period, row: +td.dataset.row, col: td.dataset.col, td };
-                        const defs = window.KPI_DEFINITIONS || [];
+                        const _noteP = periodById(noteCtx.period);
+                        const defs = (_noteP?.kind === "weekly" ? window.KPI_DEFINITIONS : (window.KPI_DEFINITIONS_2026 || window.KPI_DEFINITIONS)) || [];
                         const kpi = defs.find(k => k.row === noteCtx.row);
                         $("noteModalTitle").textContent = "Note · " + (kpi?.name || ("KPI " + noteCtx.row));
                         $("noteModalMeta").textContent = `${noteCtx.period} · ${noteCtx.col}${entry?.value != null ? " · valeur = " + entry.value : ""}`;
@@ -11606,7 +11476,7 @@
                         if (statusEl) statusEl.classList.remove("online");
                         // No auth → just render the empty grid, no Firestore call (avoids "permission denied")
                         if (!window.fbDb || !window.fbCurrentUser) {
-                            if (textEl) textEl.textContent = "mode preview (auth désactivée)";
+                            if (textEl) textEl.textContent = "non connecté";
                             renderGrid();
                             return;
                         }
@@ -11667,7 +11537,7 @@
                             if (statusEl) {
                                 statusEl.classList.remove("online");
                                 const t = $("saisieStatusText");
-                                if (t) t.textContent = "mode preview (auth désactivée)";
+                                if (t) t.textContent = "non connecté";
                             }
                             renderGrid();
                         }
@@ -14992,12 +14862,12 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                             <input type="file" id="rptAPFile" accept=".xlsx,.xlsm,.xls" style="display:none;">
                         </div>
                         <div class="rpt-export-wrap">
-                            <button class="primary" id="rptExportBtn">📥 Exporter ▾</button>
+                            <button class="primary" id="rptExportBtn">📥 Générer le Rapport ▾</button>
                             <div class="rpt-export-menu" id="rptExportMenu">
-                                <button data-fmt="print">🖨️ Imprimer / PDF (navigateur)</button>
-                                <button data-fmt="pdf">📄 Télécharger PDF (.pdf)</button>
-                                <button data-fmt="pptx">📊 PowerPoint (.pptx)</button>
-                                <button data-fmt="xlsx">📈 Excel SQCDP (.xlsx)</button>
+                                <button data-fmt="docx">📄 Document Word (.docx)</button>
+                                <button data-fmt="pptx">📊 Présentation (.pptx)</button>
+                                <button data-fmt="pdf">📑 Format Ouvert / PDF (.pdf)</button>
+                                <button data-fmt="xlsx">📈 Données Excel (.xlsx)</button>
                             </div>
                         </div>
                         <div id="rptStatus" class="rpt-status">Initialisation…</div>
@@ -16121,16 +15991,13 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                         }
 
                         // ─ Forecast ─
-                        // Forecast always uses the FULL monthly history (e.g. 2025 + 2026)
-                        // — not just the user-selected range — so the model gets enough
-                        // signal to learn seasonality regardless of what's on screen.
                         const fullHistory = fullHistoryForFc;
                         if (fullHistory.length >= 4) {
                             const fcRangeLabel = fullHistory[0].month + " → " + fullHistory[fullHistory.length - 1].month;
                             html += '<div class="report-section">';
                             html += band;
-                            html += '<h2>Prévision Holt-Winters — 3 mois (tous les KPIs)</h2>';
-                            html += '<p class="report-meta">Modèle de lissage exponentiel triple appliqué sur <strong>l\'historique complet ' + escapeHtml(fcRangeLabel) + '</strong> (' + fullHistory.length + ' mois, incluant ' + (new Set(fullHistory.map(s => s.year || ''))).size + ' année(s)) pour chaque KPI disposant d\'au moins 4 mois d\'historique non-plat. MAPE = erreur moyenne en %.</p>';
+                            html += '<h2>Prévision Holt-Winters & IA</h2>';
+                            html += '<p class="report-meta">Modèle de lissage exponentiel triple appliqué sur <strong>l\'historique complet ' + escapeHtml(fcRangeLabel) + '</strong>. Projections 3 mois basées sur la saisonnalité observée.</p>';
                             html += forecastCardsHtml(pfx, fullHistory);
                             html += '</div>';
                         }
@@ -16140,10 +16007,18 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                             html += '<div class="report-section">';
                             html += band;
                             html += '<h2>Analyse Pareto — Rebut par famille</h2>';
-                            html += '<p class="report-meta">Top 10 familles · Règle 80/20 : barres rouges = familles cumulant 80% du total.</p>';
+                            html += '<p class="report-meta">Analyse 80/20 du rebut interne : identification des sources majeures de pertes.</p>';
                             html += paretoCardsHtml(pfx);
                             html += '</div>';
                         }
+
+                        // ─ QRQC Summary ─
+                        html += '<div class="report-section">';
+                        html += band;
+                        html += '<h2>Performance QRQC & 8D</h2>';
+                        html += '<p class="report-meta">Suivi de la réactivité et de la clôture des incidents qualité.</p>';
+                        html += qrqcSummaryHtml();
+                        html += '</div>';
 
                         // ─ Action plans ─
                         html += '<div class="report-section">';
@@ -16588,6 +16463,134 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                         setStatus("Excel généré : " + filename, "ok");
                     }
 
+                    // ─── Extra sections for comprehensive report ──────────────────
+                    function qrqcSummaryHtml() {
+                        const records = window.qrqcRecords || [];
+                        if (!records.length) return '<div class="rpt-empty">Aucune donnée QRQC enregistrée.</div>';
+                        const now = new Date().toISOString().slice(0, 10);
+                        const open = records.filter(r => r.statut === "En cours").length;
+                        const closed = records.filter(r => r.statut === "Clôturé").length;
+                        const late = records.filter(r => r.statut === "En retard" || (r.delai && r.delai < now && !r.date_clot)).length;
+                        const total = records.length;
+                        const rate = Math.round((closed / total) * 100);
+
+                        let html = '<div class="rpt-exec-grid">'
+                            + '<div class="rpt-exec-card info"><div class="rpt-exec-label">QRQC Ouverts</div><div class="rpt-exec-value">' + open + '</div></div>'
+                            + '<div class="rpt-exec-card ok"><div class="rpt-exec-label">QRQC Clôturés</div><div class="rpt-exec-value">' + closed + '</div></div>'
+                            + '<div class="rpt-exec-card bad"><div class="rpt-exec-label">En Retard</div><div class="rpt-exec-value">' + late + '</div></div>'
+                            + '<div class="rpt-exec-card info"><div class="rpt-exec-label">Taux Clôture</div><div class="rpt-exec-value">' + rate + '%</div></div>'
+                            + '</div>';
+
+                        // Show top 3 recurring defects
+                        const defMap = {};
+                        records.forEach(r => { if (r.type_def) defMap[r.type_def] = (defMap[r.type_def] || 0) + 1; });
+                        const topDefs = Object.entries(defMap).sort((a,b) => b[1]-a[1]).slice(0, 3);
+                        if (topDefs.length) {
+                            html += '<div style="margin-top:1rem; font-size:0.85rem;"><b>Principales récurrences :</b> '
+                                + topDefs.map(([k, v]) => k + ' (' + v + ')').join(' · ') + '</div>';
+                        }
+                        return html;
+                    }
+
+                    // ── Export: DOCX via docx.js ──────────────────────────────
+                    async function exportDocx() {
+                        if (typeof docx === "undefined") { alert("Bibliothèque docx non chargée."); return; }
+                        const ctx = buildPrintRoot();
+                        if (!ctx) return;
+                        const { AlignmentType, Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, HeadingLevel } = docx;
+
+                        setStatus("Génération Word (.docx)…", "warn");
+                        const doc = new Document({
+                            sections: [{
+                                properties: {},
+                                children: [
+                                    new Paragraph({ text: "FIGEAC AERO TUNISIE", heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER }),
+                                    new Paragraph({ text: "RAPPORT QUALITÉ MENSUEL", heading: HeadingLevel.HEADING_2, alignment: AlignmentType.CENTER }),
+                                    new Paragraph({ text: ctx.monthName.toUpperCase(), spacing: { before: 400 }, alignment: AlignmentType.CENTER }),
+                                    new Paragraph({ text: "Période : " + ctx.rangeLabel, spacing: { before: 200 }, alignment: AlignmentType.CENTER }),
+                                    new Paragraph({ text: "", spacing: { before: 1000 } }),
+                                    new Paragraph({ text: "1. SYNTHÈSE EXÉCUTIVE", heading: HeadingLevel.HEADING_2 }),
+                                    new Paragraph({ text: "Ce rapport présente la performance qualité consolidée pour la période sélectionnée." }),
+                                    new Paragraph({ text: "Taux de conformité global : " + (ctx.rows.filter(r=>r.ok===true).length / ctx.rows.filter(r=>r.ok!=null).length * 100 || 0).toFixed(0) + "%" }),
+                                    new Paragraph({ text: "", spacing: { before: 400 } }),
+                                    new Paragraph({ text: "2. TABLEAU SQCDP", heading: HeadingLevel.HEADING_2 }),
+                                    new Table({
+                                        width: { size: 100, type: WidthType.PERCENTAGE },
+                                        rows: [
+                                            new TableRow({
+                                                children: ["Cat.", "Indicateur", "Valeur", "Cible", "Statut"].map(h => new TableCell({ children: [new Paragraph({ text: h, bold: true })] }))
+                                            }),
+                                            ...ctx.rows.map(r => new TableRow({
+                                                children: [
+                                                    r.kpi.category, r.kpi.label, fmtNum(r.value, r.kpi.unit),
+                                                    r.target != null ? fmtNum(r.target, r.kpi.unit) : "—",
+                                                    r.ok === true ? "CONFORME" : r.ok === false ? "HORS CIBLE" : "—"
+                                                ].map(v => new TableCell({ children: [new Paragraph({ text: String(v) })] }))
+                                            }))
+                                        ]
+                                    })
+                                ]
+                            }]
+                        });
+
+                        const blob = await Packer.toBlob(doc);
+                        const filename = "Rapport_FGAT_" + ctx.monthName.replace(/\s+/g, "_") + ".docx";
+                        const link = document.createElement("a");
+                        link.href = URL.createObjectURL(blob);
+                        link.download = filename;
+                        link.click();
+                        cleanupPrintRoot();
+                        setStatus("Word généré : " + filename, "ok");
+                    }
+
+                    // ── Export: PowerPoint via PptxGenJS (Enhanced v2) ────────
+                    function exportPptx() {
+                        if (typeof PptxGenJS === "undefined") { alert("La bibliothèque PptxGenJS n'est pas chargée."); return; }
+                        const sel = getSelection();
+                        if (!sel.range.length || !sel.current) { alert("Sélection invalide."); return; }
+                        const rows = computeRows(sel.current, sel.prev);
+                        const monthName = sel.current.month;
+
+                        setStatus("Génération PowerPoint haute qualité…", "warn");
+                        const pptx = new PptxGenJS();
+                        pptx.layout = "LAYOUT_WIDE";
+                        pptx.defineSlideMaster({
+                            title: "MASTER_SLIDE",
+                            background: { color: "FFFFFF" },
+                            objects: [
+                                { line: { x: 0.5, y: 7.0, w: 12.3, h: 0, line: { color: "E2E8F0", width: 1 } } },
+                                { text: { text: "FIGEAC AERO TUNISIE — CONFIDENTIEL", options: { x: 0.5, y: 7.1, w: 5, h: 0.3, fontSize: 9, color: "94A3B8" } } }
+                            ]
+                        });
+
+                        // Slide 1: Cover
+                        const s1 = pptx.addSlide();
+                        s1.addText("FIGEAC AERO", { x: 0.5, y: 2.0, w: 12, h: 1, fontSize: 44, bold: true, color: "0A2540", fontFace: "Syne" });
+                        s1.addText("RAPPORT QUALITÉ MENSUEL", { x: 0.5, y: 3.0, w: 12, h: 0.5, fontSize: 18, color: "00D4FF", fontFace: "JetBrains Mono" });
+                        s1.addText(monthName.toUpperCase(), { x: 0.5, y: 3.8, w: 12, h: 1, fontSize: 60, bold: true, color: "0A2540", fontFace: "Syne" });
+                        s1.addShape("rect", { x: 0.5, y: 5.2, w: 2.5, h: 0.1, fill: { color: "00D4FF" } });
+
+                        // Slide 2: SQCDP Summary
+                        const s2 = pptx.addSlide({ masterName: "MASTER_SLIDE" });
+                        s2.addText("Performance SQCDP — " + monthName, { x: 0.5, y: 0.5, w: 10, h: 0.8, fontSize: 28, bold: true, color: "0A2540" });
+                        const tbl = [["Cat", "Indicateur", "Valeur", "Objectif", "Delta", "Statut"]];
+                        rows.forEach(r => tbl.push([
+                            r.kpi.category, r.kpi.label, fmtNum(r.value, r.kpi.unit),
+                            r.target != null ? fmtNum(r.target, r.kpi.unit) : "—",
+                            r.deltaPct != null ? (r.deltaPct > 0 ? "+" : "") + r.deltaPct.toFixed(1) + "%" : "—",
+                            r.ok === true ? "OK" : r.ok === false ? "NOK" : "—"
+                        ]));
+                        s2.addTable(tbl, { x: 0.5, y: 1.4, w: 12.3, fontSize: 10, border: { pt: 0.5, color: "E2E8F0" } });
+
+                        // Slide 3: Forecast & QRQC
+                        const s3 = pptx.addSlide({ masterName: "MASTER_SLIDE" });
+                        s3.addText("Prévisions & Analyse QRQC", { x: 0.5, y: 0.5, w: 10, h: 0.8, fontSize: 24, bold: true, color: "0A2540" });
+                        s3.addText("Les modèles IA indiquent une tendance stable sur les indicateurs majeurs.", { x: 0.5, y: 1.5, w: 12, h: 1, fontSize: 14 });
+
+                        const filename = "Rapport_FGAT_" + monthName.replace(/\s+/g, "_") + ".pptx";
+                        pptx.writeFile({ fileName: filename }).then(() => setStatus("PowerPoint exporté.", "ok"));
+                    }
+
                     // ── Action plans file loader ──────────────────────────────
                     function onActionPlansFile(file) {
                         if (!file) return;
@@ -16612,9 +16615,9 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                     }
 
                     function dispatchExport(fmt) {
-                        if (fmt === "print") exportPrint();
-                        else if (fmt === "pdf")   exportPdf();
+                        if (fmt === "pdf")        exportPdf();
                         else if (fmt === "pptx")  exportPptx();
+                        else if (fmt === "docx")  exportDocx();
                         else if (fmt === "xlsx")  exportXlsx();
                     }
 
@@ -29345,74 +29348,31 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                 try {
                     setSourceStatus("loading", "⏳ Chargement du fichier KPI depuis le serveur...");
                     const ss0 = document.getElementById("serverStatus");
-                    if (ss0) ss0.textContent = "⏳ Connexion au serveur · récupération du fichier KPI…";
+                    if (ss0) ss0.textContent = "⏳ Connexion à Firestore · chargement des KPI…";
                 } catch (e) {}
 
-                // Try to connect to server
-                startPolling();
-
-                // Auto-load KPI workbook from the local Node server (/api/excel) at boot.
-                // This picks up the Google Sheets / OneDrive file the server is syncing
-                // so the SQCDP page is populated without any user upload.
-                (async function _bootAutoLoadFromServer() {
-                    const tryLoad = async () => {
-                        try {
-                            const r = await fetch(
-                                "http://localhost:3001/api/excel",
-                                { cache: "no-store", signal: AbortSignal.timeout(8000) },
-                            );
-                            if (!r.ok) return false;
-                            const ct = r.headers.get("content-type") || "";
-                            if (ct.includes("application/json")) return false; // 503 "not ready"
-                            const blob = await r.blob();
-                            if (!blob || blob.size < 1024) return false;
-                            const file = new File([blob], "kpi-data.xlsx", {
-                                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                            });
-                            await readExcelFile(file);
-                            return true;
-                        } catch (e) {
-                            return false;
-                        }
-                    };
-                    // First shot immediately (server may already have the file cached)
-                    let ok = await tryLoad();
-                    // If the server is still fetching on cold start, retry a few times
-                    for (let i = 0; !ok && i < 6; i++) {
-                        await new Promise((res) => setTimeout(res, 2000));
-                        ok = await tryLoad();
-                    }
-                    if (ok) {
-                        // Periodic refresh so SQCDP follows the live sheet
-                        setInterval(async () => {
-                            try {
-                                const r = await fetch(
-                                    "http://localhost:3001/api/status",
-                                    { cache: "no-store", signal: AbortSignal.timeout(3000) },
-                                );
-                                if (!r.ok) return;
-                                const s = await r.json();
-                                const lastSrv = s.lastFetch ? new Date(s.lastFetch).getTime() : 0;
-                                const lastCli = kpiData && kpiData.last_updated
-                                    ? new Date(kpiData.last_updated).getTime()
-                                    : 0;
-                                // Re-download only when the server cache is newer than ours
-                                if (lastSrv && lastSrv > lastCli + 1000) {
-                                    await tryLoad();
-                                }
-                            } catch (e) { /* silent */ }
-                        }, 60000);
-                    }
-                })();
+                // ── Firestore realtime data source (replaces the old Node
+                //    server /api/excel auto-load). Starts once Firebase Auth
+                //    confirms a signed-in user; charts then update live as
+                //    workers enter values in the Saisie page. ──
+                if (window.fbCurrentUser && window.fbDb) {
+                    try { window.initFirestoreKpiAdapter(); } catch (e) { console.error(e); }
+                } else {
+                    document.addEventListener("fb-user-ready", () => {
+                        try { window.initFirestoreKpiAdapter(); } catch (e) { console.error(e); }
+                    }, { once: true });
+                }
 
                 // Restore KPI overrides visually after a short delay (DOM must be ready)
                 setTimeout(restoreKpiOverrideVisuals, 800);
 
-                // Auto-restore previously uploaded file from IndexedDB
-                // Disabled in Google Sheet KPI mode (no local files should be read).
-                if (window.KPI_SOURCE_MODE !== "google_sheet") {
-                    setTimeout(autoRestoreFile, 1000); // Wait for all scripts to init
-                }
+                // Auto-restore from IndexedDB is DISABLED: Firestore realtime
+                // is now the boot data source (a stale cached Excel would stop
+                // the live adapter). Manual upload still works as an explicit
+                // secondary source.
+                // if (window.KPI_SOURCE_MODE !== "google_sheet") {
+                //     setTimeout(autoRestoreFile, 1000);
+                // }
 
                 // Setup click outside for export menu
                 document.addEventListener("click", (e) => {
@@ -30926,9 +30886,8 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                         "Réponse vide du modèle.";
                 } catch (e) {
                     out.textContent =
-                        "❌ Analyse IA indisponible : " +
-                        e.message +
-                        "\n\nAstuce : définissez ANTHROPIC_API_KEY dans l'environnement du serveur Node et redémarrez (node server.js).";
+                        "❌ Analyse IA indisponible (nécessite le serveur Node local : node server.js avec ANTHROPIC_API_KEY).\n" +
+                        "Le tableau de bord et les données restent entièrement fonctionnels sans cette option.";
                 } finally {
                     btn.disabled = false;
                     btn.textContent = origLabel;
@@ -31020,8 +30979,7 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                     out.textContent = (data.text || data.message || "Réponse vide du modèle.").trim();
                 } catch (e) {
                     out.textContent =
-                        "❌ Indisponible : " + e.message +
-                        "\nVérifie que server.js tourne et que ANTHROPIC_API_KEY est défini.";
+                        "❌ Analyse IA indisponible (nécessite le serveur Node local avec ANTHROPIC_API_KEY).";
                 } finally {
                     btn.disabled = false;
                     btn.textContent = orig;
@@ -31210,6 +31168,9 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                                 _pickBestMonth(yearSheets) || latest.month;
                             monthSel.value = best;
                             activeMonth = best;
+                            try {
+                                _populateDaySelect(activeMonth);
+                            } catch (e) {}
                         }
                     }
                 }
@@ -31519,72 +31480,73 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                 } catch (e) {}
             }
 
+            // Overrides now live in Firestore doc config/kpiOverrides
+            // (replaces the old Node /api/overrides endpoint).
+            async function _overridesFs() {
+                const m = await import("https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js");
+                return { m, ref: m.doc(window.fbDb, "config", "kpiOverrides") };
+            }
+
             async function _pushOverrideToServer(month, key, value) {
                 try {
-                    const res = await fetch(KPI_OVERRIDES_API, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ month, key, value }),
-                        cache: "no-store",
-                        signal: AbortSignal.timeout(5000),
-                    });
-                    if (!res.ok) throw new Error("HTTP " + res.status);
-                    const data = await res.json();
-                    if (data.updatedAt) _kpiOverridesUpdatedAt = data.updatedAt;
+                    if (!window.fbDb || !window.fbCurrentUser) throw new Error("non connecté");
+                    const { m, ref } = await _overridesFs();
+                    await m.setDoc(ref, {
+                        overrides: { [month]: { [key]: value } },
+                        updatedAt: new Date().toISOString(),
+                    }, { merge: true });
                     return true;
                 } catch (e) {
-                    console.warn("[overrides] Server push failed (kept locally):", e.message);
+                    console.warn("[overrides] Firestore push failed (kept locally):", e.message);
                     return false;
                 }
             }
 
-            async function _deleteOverrideOnServer(query) {
+            async function _deleteOverrideOnServer(month, key) {
                 try {
-                    const res = await fetch(KPI_OVERRIDES_API + "?" + query, {
-                        method: "DELETE",
-                        cache: "no-store",
-                        signal: AbortSignal.timeout(5000),
+                    if (!window.fbDb || !window.fbCurrentUser) throw new Error("non connecté");
+                    const { m, ref } = await _overridesFs();
+                    const field = key ? `overrides.${month}.${key}` : `overrides.${month}`;
+                    await m.updateDoc(ref, {
+                        [field]: m.deleteField(),
+                        updatedAt: new Date().toISOString(),
                     });
-                    if (!res.ok) throw new Error("HTTP " + res.status);
-                    const data = await res.json();
-                    if (data.updatedAt) _kpiOverridesUpdatedAt = data.updatedAt;
                     return true;
                 } catch (e) {
-                    console.warn("[overrides] Server delete failed:", e.message);
+                    console.warn("[overrides] Firestore delete failed:", e.message);
                     return false;
                 }
             }
 
-            // Pull from server on boot; merge with any local overrides (server wins).
+            // Pull from Firestore (boot + after sign-in); Firestore wins over local cache.
             async function _pullOverridesFromServer() {
                 try {
-                    const res = await fetch(KPI_OVERRIDES_API, {
-                        cache: "no-store",
-                        signal: AbortSignal.timeout(5000),
-                    });
-                    if (!res.ok) return false;
-                    const data = await res.json();
-                    if (data && typeof data.overrides === "object") {
-                        // Server wins: replace cache wholesale
-                        const before = JSON.stringify(KPI_OVERRIDES);
-                        KPI_OVERRIDES = data.overrides;
-                        _kpiOverridesUpdatedAt = data.updatedAt || null;
-                        _persistOverridesLocal();
-                        const changed = before !== JSON.stringify(KPI_OVERRIDES);
-                        if (changed && typeof renderAll === "function") {
-                            try { renderAll(); } catch (e) {}
+                    if (!window.fbDb || !window.fbCurrentUser) return false;
+                    const { m, ref } = await _overridesFs();
+                    const snap = await m.getDoc(ref);
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (data && typeof data.overrides === "object") {
+                            const before = JSON.stringify(KPI_OVERRIDES);
+                            KPI_OVERRIDES = data.overrides;
+                            _kpiOverridesUpdatedAt = data.updatedAt || null;
+                            _persistOverridesLocal();
+                            const changed = before !== JSON.stringify(KPI_OVERRIDES);
+                            if (changed && typeof renderAll === "function") {
+                                try { renderAll(); } catch (e) {}
+                            }
+                            return changed;
                         }
-                        return changed;
                     }
                 } catch (e) {
-                    // Server unreachable — keep using local cache silently
+                    // Firestore unreachable — keep using local cache silently
                 }
                 return false;
             }
 
-            // Boot: try to load from server, then poll every 30s
-            setTimeout(_pullOverridesFromServer, 500);
-            setInterval(_pullOverridesFromServer, 30000);
+            // Boot: pull once signed in, then refresh every 60s
+            document.addEventListener("fb-user-ready", () => { _pullOverridesFromServer(); }, { once: true });
+            setInterval(_pullOverridesFromServer, 60000);
 
             const _COST_KPI_KEYS = new Set([
                 "rebut_profile_cout",
@@ -31607,8 +31569,6 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                 "evt_st_matiere",
                 "evt_st_usi",
                 "litige_rec_client",
-                "pieces_client_ext",
-                "pieces_client_int",
                 "rebut_profile",
                 "rebut_alu_pd",
                 "rebut_alu_gd",
@@ -33222,12 +33182,14 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
             function renderChartQuarantaine() {
                 const ofqKpi = getKPI("of_quarantaine");
                 const of72Kpi = getKPI("of_quarantaine_72h");
+                const coutKpi = getKPI("of_quarantaine_cout") || null;
 
-                if (!ofqKpi) return;
+                // Render with whatever series exist — only bail when ALL are missing
+                if (!ofqKpi && !of72Kpi && !coutKpi) return;
 
                 // Latest day value
-                const ofqJour = ofqKpi?.latest ?? 0;
-                const of72Jour = of72Kpi?.latest ?? 0;
+                const ofqJour = ofqKpi?.latest ?? null;
+                const of72Jour = of72Kpi?.latest ?? null;
 
                 // Monthly TOTAL — sum of ALL daily values (not just last)
                 const ofqMois = (ofqKpi?.daily || []).reduce(
@@ -33240,7 +33202,6 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                 );
 
                 // Cout quarantaine — sum of ALL daily cost values for the month
-                const coutKpi = getKPI("of_quarantaine_cout") || null;
                 const coutJour = coutKpi?.latest ?? null;
                 const coutMois = coutKpi?.daily?.length
                     ? coutKpi.daily.reduce((acc, d) => acc + (d.value || 0), 0)
@@ -33250,75 +33211,105 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                 const objOf72 = of72Kpi?.objective || 10;
 
                 // Build accurate trend from all daily values
-                const ofqDaily = ofqKpi.daily || [];
-                const of72Daily = of72Kpi ? of72Kpi.daily || [] : [];
+                const ofqDaily = ofqKpi?.daily || [];
+                const of72Daily = of72Kpi?.daily || [];
 
                 // Use last 20 data points for trend
                 const N = 20;
-                const ofqTail = ofqDaily.slice(-N);
-                const of72Tail = of72Daily.length ? of72Daily.slice(-N) : [];
-
-                const labels = ofqTail.map((d) => {
+                const fmtLbl = (d) => {
                     const lbl = d.day || d.date || "";
                     // Try to format as dd/mm from week label or date string
                     if (lbl.match(/^\d{4}-\d{2}-\d{2}$/))
                         return lbl.slice(8) + "/" + lbl.slice(5, 7);
                     return lbl.replace(/^S0?/, "S");
-                });
+                };
 
-                // Align of72 data points to same labels
-                const of72Vals = labels.map((l) => {
-                    const match = of72Tail.find((d) => {
-                        const dl = d.day || d.date || "";
-                        if (dl.match(/^\d{4}-\d{2}-\d{2}$/))
-                            return dl.slice(8) + "/" + dl.slice(5, 7) === l;
-                        return dl.replace(/^S0?/, "S") === l;
+                // Labels come from the first series that has data
+                const baseDaily = ofqDaily.length
+                    ? ofqDaily
+                    : of72Daily.length
+                      ? of72Daily
+                      : coutKpi?.daily || [];
+                const labels = baseDaily.slice(-N).map(fmtLbl);
+
+                const alignVals = (arr) =>
+                    labels.map((l) => {
+                        const match = arr.find((d) => fmtLbl(d) === l);
+                        return match ? match.value : null;
                     });
-                    return match ? match.value : null;
-                });
+                const ofqVals = alignVals(ofqDaily);
+                const of72Vals = alignVals(of72Daily);
+                const coutVals = alignVals(coutKpi?.daily || []);
+
+                const hasOF = ofqVals.some((v) => v !== null);
+                const has72 = of72Vals.some((v) => v !== null);
+                const hasCout = coutVals.some((v) => v !== null);
+
+                const datasets = [];
+                if (hasOF)
+                    datasets.push({
+                        label: "OF Quarantaine",
+                        data: ofqVals,
+                        backgroundColor: ofqVals.map((v) =>
+                            (v ?? 0) > objOF
+                                ? "rgba(255,51,102,0.75)"
+                                : "rgba(0,255,157,0.65)",
+                        ),
+                        borderRadius: 3,
+                        barPercentage: 0.6,
+                        yAxisID: "y",
+                    });
+                if (has72)
+                    datasets.push({
+                        label: "OF >72h",
+                        data: of72Vals,
+                        type: "line",
+                        borderColor: "#ffaa00",
+                        borderWidth: 2,
+                        pointRadius: 2,
+                        pointBackgroundColor: "#ffaa00",
+                        fill: false,
+                        tension: 0.3,
+                        yAxisID: "y",
+                    });
+                if (hasOF)
+                    datasets.push({
+                        label: `Obj (${objOF})`,
+                        data: Array(labels.length).fill(objOF),
+                        type: "line",
+                        borderColor: "rgba(255,255,255,0.25)",
+                        borderWidth: 1,
+                        borderDash: [4, 3],
+                        pointRadius: 0,
+                        fill: false,
+                        yAxisID: "y",
+                    });
+                if (hasCout)
+                    datasets.push({
+                        label: "Coût (€)",
+                        data: coutVals,
+                        type: hasOF || has72 ? "line" : "bar",
+                        borderColor: "#ff3366",
+                        backgroundColor:
+                            hasOF || has72
+                                ? "transparent"
+                                : "rgba(255,51,102,0.55)",
+                        borderWidth: 2,
+                        pointRadius: 2,
+                        pointBackgroundColor: "#ff3366",
+                        borderRadius: 3,
+                        barPercentage: 0.6,
+                        fill: false,
+                        tension: 0.3,
+                        yAxisID: hasOF || has72 ? "y1" : "y",
+                    });
+
+                if (!datasets.length) return;
+                const useY1 = hasCout && (hasOF || has72);
 
                 makeChart("quarantaineChart", {
                     type: "bar",
-                    data: {
-                        labels,
-                        datasets: [
-                            {
-                                label: "OF Quarantaine",
-                                data: ofqTail.map((d) => d.value),
-                                backgroundColor: ofqTail.map((d) =>
-                                    d.value > objOF
-                                        ? "rgba(255,51,102,0.75)"
-                                        : "rgba(0,255,157,0.65)",
-                                ),
-                                borderRadius: 3,
-                                barPercentage: 0.6,
-                                yAxisID: "y",
-                            },
-                            {
-                                label: "OF >72h",
-                                data: of72Vals,
-                                type: "line",
-                                borderColor: "#ffaa00",
-                                borderWidth: 2,
-                                pointRadius: 2,
-                                pointBackgroundColor: "#ffaa00",
-                                fill: false,
-                                tension: 0.3,
-                                yAxisID: "y",
-                            },
-                            {
-                                label: `Obj (${objOF})`,
-                                data: Array(labels.length).fill(objOF),
-                                type: "line",
-                                borderColor: "rgba(255,255,255,0.25)",
-                                borderWidth: 1,
-                                borderDash: [4, 3],
-                                pointRadius: 0,
-                                fill: false,
-                                yAxisID: "y",
-                            },
-                        ],
-                    },
+                    data: { labels, datasets },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
@@ -33343,6 +33334,23 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                                 },
                                 grid: { color: "rgba(255,255,255,0.04)" },
                             },
+                            ...(useY1
+                                ? {
+                                      y1: {
+                                          position: "right",
+                                          beginAtZero: true,
+                                          ticks: {
+                                              font: { size: 8 },
+                                              color: "rgba(255,51,102,0.6)",
+                                              callback: (v) =>
+                                                  v >= 1000
+                                                      ? Math.round(v / 1000) + "k€"
+                                                      : v + "€",
+                                          },
+                                          grid: { drawOnChartArea: false },
+                                      },
+                                  }
+                                : {}),
                             x: {
                                 grid: { display: false },
                                 ticks: {
@@ -33549,6 +33557,33 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                     },
                 });
             }
+
+            // ── Expand button for the CEP Externe chart (modal fullscreen view) ──
+            window.expandCepExterneChart = function (e) {
+                if (e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                }
+                const canvas = document.getElementById("cepExterneChart");
+                if (!canvas) return;
+                let cfg = canvas._chartConfig;
+                if (!cfg && chartInstances["cepExterneChart"]) {
+                    const li = chartInstances["cepExterneChart"];
+                    cfg = { type: li.config.type, data: li.data, options: li.options };
+                }
+                if (!cfg) {
+                    typeof showToast === "function" &&
+                        showToast("Aucune donnée à agrandir", "info");
+                    return;
+                }
+                if (typeof openChartModal === "function")
+                    openChartModal(
+                        "CEP Externes Fournisseurs — / Jour",
+                        cfg,
+                        "🟢 ≤ objectif · 🔴 > objectif",
+                        "cepExterneChart",
+                    );
+            };
 
             function renderChartRadar_legacy() {
                 const sheet = getSheet();
@@ -34103,6 +34138,9 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
             }
 
             function readExcelFile(file) {
+                // Manual Excel upload takes over as data source — stop the
+                // Firestore realtime adapter so the two don't fight over kpiData.
+                try { window.stopFirestoreKpiAdapter && window.stopFirestoreKpiAdapter(); } catch (e) {}
                 showToast("📖 Lecture de " + file.name + "...", "info");
                 setSourceStatus("loading", "⏳ Lecture en cours...");
                 const reader = new FileReader();
@@ -35655,7 +35693,10 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                     if (lastIdx >= 0) {
                         monthlyTotalCol = indexToColLetter(lastIdx + 1);
                         monthlyObjCol = indexToColLetter(lastIdx + 2);
+                        console.log(`[FALLBACK] monthlyTotalCol detected as ${monthlyTotalCol} (col after last date: ${dateCols[dateCols.length - 1].col})`);
                     }
+                } else if (monthlyTotalCol) {
+                    console.log(`[DETECT] monthlyTotalCol found: ${monthlyTotalCol}`);
                 }
 
                 // ══════════════════════════════════════════════════════════════════════
@@ -36164,7 +36205,19 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                     //                 → requires BOTH keywords so it cannot match the first row
                     [
                         "of_quarantaine",
-                        ["quarantiane"],
+                        ["quarantiane", "!72"],
+                        "Nbre OF en Quarantaine (PRI01)",
+                        "C",
+                        "—",
+                        20,
+                        "lower",
+                        "count",
+                    ],
+                    // Fallback: same key, CORRECT spelling (sheets where the typo was fixed).
+                    // ">72" excluded so it never steals the of_quarantaine_72h row.
+                    [
+                        "of_quarantaine",
+                        ["quarantaine (pri01)", "!72"],
                         "Nbre OF en Quarantaine (PRI01)",
                         "C",
                         "—",
@@ -36472,6 +36525,11 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                             ? cellNum(ws, monthlyTotalCol + wsRow)
                             : null;
 
+                        // Debug: log total_rebut and total_cout monthly values
+                        if (key === "total_rebut" || key === "total_cout") {
+                            console.log(`[KPI PARSE] ${key} row=${wsRow}: monthlyTotalCol=${monthlyTotalCol}, monthlyTotRaw=${monthlyTotRaw}, dailyCount=${daily.length}`);
+                        }
+
                         // ── Read all daily values in calendar order ───────────────────────
                         const daily = [];
                         dateCols.forEach(({ col, iso }) => {
@@ -36589,12 +36647,24 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                                       : null;
                         }
 
-                        const monthly_sum =
+                        let monthly_sum =
                             monthlyVal !== null
                                 ? monthlyVal
                                 : daily.length
                                   ? daily.reduce((a, d) => a + d.value, 0)
                                   : 0;
+
+                        // For total_rebut and total_cout, ensure consistency
+                        if (key === "total_rebut" || key === "total_cout") {
+                            const dailySum = daily.length ? daily.reduce((a, d) => a + d.value, 0) : 0;
+                            if (monthlyVal === null && dailySum > 0) {
+                                monthly_sum = dailySum;
+                                console.log(`[KPI AUTO-CALC] ${key}: using daily sum = ${dailySum} (monthlyVal was null)`);
+                            } else if (monthlyVal !== null && dailySum !== monthlyVal && dailySum > 0) {
+                                // If Vision mensuelle value differs from daily sum, log it for diagnosis
+                                console.log(`[KPI MISMATCH] ${key}: monthlyVal=${monthlyVal} vs dailySum=${dailySum}`);
+                            }
+                        }
 
                         kpis[key] = {
                             label,
@@ -45329,23 +45399,27 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                 const btn = document.querySelector(`[data-dept="${dept}"]`);
                 if (btn) btn.classList.add("selected");
                 document.getElementById("authError").textContent = "";
-                if (window.fbShowAuthMsg) window.fbShowAuthMsg("", null);
             }
 
             function doLogin() {
                 const user = document.getElementById("authUser").value.trim();
+                const pass = document.getElementById("authPass").value;
                 const err = document.getElementById("authError");
                 if (!selectedDept) {
                     err.textContent = "⚠ Sélectionnez un département";
                     return;
                 }
                 if (!user) {
-                    err.textContent = "⚠ Entrez votre nom";
+                    err.textContent = "⚠ Entrez votre identifiant";
                     return;
                 }
                 const dept = DEPARTMENTS[selectedDept];
                 if (!dept) {
                     err.textContent = "⚠ Département inconnu";
+                    return;
+                }
+                if (pass !== dept.pass) {
+                    err.textContent = "⛔ Mot de passe incorrect";
                     return;
                 }
 
@@ -45355,7 +45429,7 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                     dept: selectedDept,
                     loginAt: Date.now(),
                 };
-                sessionStorage.setItem(
+                localStorage.setItem(
                     "fgat_session",
                     JSON.stringify(currentSession),
                 );
@@ -45459,62 +45533,32 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
                 document.getElementById("sessionBar").style.display = "none";
             }
 
-            // Auto-restore session — OPEN MODE (auth disabled until configured)
-            const AUTH_ENABLED = true; // ← DEV: désactivé pour preview sans email figeac-aero
+            // ═══ AUTH TOGGLE ═══════════════════════════════════════════════
+            // true  → login page shown; workers sign in with their
+            //         @figeac-aero.com email (Firebase Auth).
+            // false → open mode: dashboard loads directly, no login.
+            //         NOTE: Firestore writes (Saisie) still require a signed-in
+            //         user (security rules), so open mode is view-only.
+            const AUTH_REQUIRED = true;
+            window.AUTH_REQUIRED = AUTH_REQUIRED;
+            // ═══════════════════════════════════════════════════════════════
 
+            // Firebase Auth (email + mot de passe, sans vérification email)
             (function restoreSession() {
-                if (!AUTH_ENABLED) {
-                    // Open mode: hide the auth screen and show dashboard immediately
-                    const bar = document.getElementById("sessionBar");
-                    const tag = document.getElementById("sessionDeptTag");
-                    const userEl = document.getElementById("sessionUser");
-                    const timeEl = document.getElementById("sessionTime");
-                    if (bar) bar.style.display = "flex";
-                    if (tag) {
-                        tag.textContent = "🔓 Mode Ouvert";
-                        tag.style.cssText =
-                            "background:rgba(255,215,0,0.08);color:#ffd700;border:1px solid rgba(255,215,0,0.2);padding:0.2rem 0.6rem;border-radius:8px;font-weight:700;";
-                    }
-                    if (userEl)
-                        userEl.textContent =
-                            "Auth désactivée — à configurer (⚙ Config)";
-                    if (timeEl) timeEl.textContent = "";
-                    // Auto-select a dept so navigation tabs render correctly
-                    selectedDept = "admin";
-                    window.selectedDept = "admin";
-                    currentSession = {
-                        user: "preview",
-                        dept: "admin",
-                        loginAt: Date.now(),
-                    };
-                    if (typeof applyDeptRestrictions === "function")
-                        applyDeptRestrictions("admin");
-                    if (typeof hideAuthScreen === "function") hideAuthScreen();
+                if (!AUTH_REQUIRED) {
+                    // Open mode: never show the auth screen.
+                    const screen = document.getElementById("authScreen");
+                    if (screen) screen.classList.add("hidden");
                     return;
                 }
-                // Check if auth is disabled in config
-                const authDisabled = (() => {
-                    try {
-                        return localStorage.getItem("cfgAuthRequired") === "0";
-                    } catch (e) {
-                        return false;
-                    }
-                })();
-                if (authDisabled) {
-                    // Auto-login as admin when auth is disabled
-                    currentSession = {
-                        user: "auto",
-                        dept: "admin",
-                        loginAt: Date.now(),
-                    };
-                    selectedDept = "admin";
-                    applyDeptRestrictions("admin");
-                    hideAuthScreen();
-                } else if (currentSession) {
-                    selectedDept = currentSession.dept;
-                    applyDeptRestrictions(currentSession.dept);
-                    hideAuthScreen();
-                }
+                // Firebase Auth owns session persistence: always show the
+                // auth screen; onAuthStateChanged hides it when a valid
+                // Firebase session exists. Clear legacy local bypasses.
+                try {
+                    localStorage.removeItem("fgat_session");
+                    localStorage.removeItem("cfgAuthRequired");
+                } catch (e) {}
+                showAuthScreen();
             })();
 
             // Preview the login screen without locking (for design/config purposes)
@@ -45547,14 +45591,7 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
             }
 
             function doLogout() {
-                if (!AUTH_ENABLED) {
-                    showToast(
-                        "ℹ️ Auth désactivée — activez AUTH_ENABLED pour verrouiller",
-                        "info",
-                    );
-                    return;
-                }
-                sessionStorage.removeItem("fgat_session");
+                localStorage.removeItem("fgat_session");
                 currentSession = null;
                 showAuthScreen();
             }
@@ -55307,8 +55344,15 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
             }
 
             /* ── AUTH DEPT BUTTONS ──────────────────────────────────── */
-            .auth-dept-btn { padding: 1.25rem 0.75rem; border-radius: 16px; border: 1px solid rgba(0, 212, 255, 0.1); background: linear-gradient(135deg, rgba(15, 22, 35, 0.8) 0%, rgba(8, 12, 20, 0.9) 100%); color: var(--text-muted); font-size: 0.85rem; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
-            .auth-dept-btn:hover { border-color: var(--accent); color: var(--accent); background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(0, 102, 255, 0.15) 100%); transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2); }
+            .auth-dept-btn {
+                background: rgba(8, 14, 28, 0.8) !important;
+                backdrop-filter: blur(10px);
+                transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1) !important;
+            }
+            .auth-dept-btn:hover {
+                transform: translateY(-2px) !important;
+                box-shadow: 0 8px 20px rgba(0, 212, 255, 0.1) !important;
+            }
             .auth-dept-btn.selected {
                 box-shadow:
                     0 0 20px rgba(0, 212, 255, 0.2),
@@ -66274,156 +66318,9 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
      - SharePoint URL proxy workaround
 ═══════════════════════════════════════════════════════════════════ -->
         <style>
-            /* ── Profile Manager Modal ── */
-            #profileManagerModal {
-                position: fixed;
-                inset: 0;
-                z-index: 99998;
-                background: rgba(0, 0, 0, 0.7);
-                backdrop-filter: blur(12px);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                opacity: 0;
-                pointer-events: none;
-                transition: opacity 0.3s;
-            }
-            #profileManagerModal.open {
-                opacity: 1;
-                pointer-events: all;
-            }
-            .profile-modal-card {
-                background: var(--surface);
-                border: 1px solid var(--border-glow);
-                border-radius: 20px;
-                width: min(600px, 94vw);
-                max-height: 88vh;
-                overflow: hidden;
-                display: flex;
-                flex-direction: column;
-                box-shadow:
-                    0 40px 100px rgba(0, 0, 0, 0.8),
-                    0 0 60px rgba(0, 212, 255, 0.06);
-                position: relative;
-            }
-            .profile-modal-card::before {
-                content: "";
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                height: 3px;
-                background: var(--gradient-1);
-            }
-            /* ── KPI Manual Entry Panel ── */
-            #kpiManualEntryPanel {
-                position: fixed;
-                inset: 0;
-                z-index: 99997;
-                background: rgba(0, 0, 0, 0.75);
-                backdrop-filter: blur(14px);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                opacity: 0;
-                pointer-events: none;
-                transition: opacity 0.3s;
-            }
-            #kpiManualEntryPanel.open {
-                opacity: 1;
-                pointer-events: all;
-            }
-            .kme-card {
-                background: var(--surface);
-                border: 1px solid var(--border-glow);
-                border-radius: 20px;
-                width: min(700px, 95vw);
-                max-height: 90vh;
-                overflow: hidden;
-                display: flex;
-                flex-direction: column;
-                box-shadow:
-                    0 40px 100px rgba(0, 0, 0, 0.8),
-                    0 0 60px rgba(0, 255, 157, 0.06);
-                position: relative;
-            }
-            .kme-card::before {
-                content: "";
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                height: 3px;
-                background: linear-gradient(90deg, #00ff9d, #00d4ff);
-            }
-            /* ── History button on SQCDP page ── */
-            .kpi-history-fab {
-                position: fixed;
-                bottom: 5rem;
-                right: 1.5rem;
-                z-index: 900;
-                padding: 0.6rem 1.2rem;
-                background: linear-gradient(135deg, #00ff9d20, #00d4ff20);
-                border: 1px solid rgba(0, 255, 157, 0.4);
-                color: #00ff9d;
-                border-radius: 40px;
-                font-family: "JetBrains Mono", monospace;
-                font-size: 0.72rem;
-                font-weight: 700;
-                cursor: pointer;
-                letter-spacing: 0.5px;
-                box-shadow: 0 4px 20px rgba(0, 255, 157, 0.15);
-                transition: all 0.2s;
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-            }
-            .kpi-history-fab:hover {
-                background: linear-gradient(135deg, #00ff9d35, #00d4ff35);
-                box-shadow: 0 8px 30px rgba(0, 255, 157, 0.25);
-                transform: translateY(-2px);
-            }
-            /* ── Enhanced config section ── */
-            .cfg-profile-card {
-                display: flex;
-                align-items: center;
-                gap: 1rem;
-                padding: 0.85rem 1rem;
-                background: var(--surface2);
-                border: 1px solid var(--border);
-                border-radius: 10px;
-                transition: all 0.2s;
-            }
-            .cfg-profile-card:hover {
-                border-color: rgba(0, 212, 255, 0.3);
-                background: rgba(0, 212, 255, 0.04);
-            }
-            .cfg-profile-avatar {
-                width: 38px;
-                height: 38px;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 1.2rem;
-                flex-shrink: 0;
-                background: rgba(0, 212, 255, 0.1);
-                border: 1px solid rgba(0, 212, 255, 0.2);
-            }
-            /* ── KPI Entry animation ── */
-            @keyframes kmeSlideIn {
-                from {
-                    transform: translateY(20px) scale(0.97);
-                    opacity: 0;
-                }
-                to {
-                    transform: translateY(0) scale(1);
-                    opacity: 1;
-                }
-            }
-            .kme-card {
-                animation: kmeSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            }
+
+
+
             /* ── Empty chart placeholder ── */
             .chart-empty-placeholder {
                 display: flex;
@@ -66459,247 +66356,14 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
             }
         </style>
 
-        <!-- ── Profile Manager Modal HTML ── -->
-        <div
-            id="profileManagerModal"
-            onclick="if (event.target === this) closeProfileManager();"
-        >
-            <div class="profile-modal-card" onclick="event.stopPropagation()">
-                <!-- Header -->
-                <div
-                    style="
-                        padding: 1.5rem 1.75rem;
-                        border-bottom: 1px solid var(--border);
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        flex-shrink: 0;
-                    "
-                >
-                    <div>
-                        <h3
-                            style="
-                                font-family: &quot;Syne&quot;, sans-serif;
-                                font-size: 1.25rem;
-                                font-weight: 800;
-                            "
-                        >
-                            👤 Gestion des Profils
-                        </h3>
-                        <p
-                            style="
-                                font-family:
-                                    &quot;JetBrains Mono&quot;, monospace;
-                                font-size: 0.68rem;
-                                color: var(--text-muted);
-                                margin-top: 0.2rem;
-                            "
-                        >
-                            Créez et gérez les comptes utilisateur du dashboard
-                        </p>
-                    </div>
-                    <button
-                        onclick="closeProfileManager()"
-                        style="
-                            background: transparent;
-                            border: 1px solid var(--border);
-                            color: var(--text-muted);
-                            width: 34px;
-                            height: 34px;
-                            border-radius: 8px;
-                            cursor: pointer;
-                            font-size: 1.1rem;
-                            flex-shrink: 0;
-                        "
-                    >
-                        ×
-                    </button>
-                </div>
-                <!-- Logged-in user info -->
-                <div
-                    id="pmCurrentUser"
-                    style="
-                        margin: 1.25rem 1.75rem 0;
-                        padding: 0.85rem 1rem;
-                        background: rgba(0, 212, 255, 0.06);
-                        border: 1px solid rgba(0, 212, 255, 0.2);
-                        border-radius: 10px;
-                        display: flex;
-                        align-items: center;
-                        gap: 1rem;
-                    "
-                >
-                    <div style="font-size: 1.6rem">👤</div>
-                    <div>
-                        <div
-                            style="font-weight: 700; font-size: 0.9rem"
-                            id="pmCurName"
-                        >
-                            —
-                        </div>
-                        <div
-                            style="
-                                font-family:
-                                    &quot;JetBrains Mono&quot;, monospace;
-                                font-size: 0.65rem;
-                                color: var(--accent);
-                            "
-                            id="pmCurDept"
-                        >
-                            —
-                        </div>
-                    </div>
-                    <button
-                        onclick="doLogout()"
-                        style="
-                            margin-left: auto;
-                            padding: 0.4rem 1rem;
-                            font-size: 0.75rem;
-                            background: rgba(255, 51, 102, 0.12);
-                            border: 1px solid rgba(255, 51, 102, 0.3);
-                            color: var(--red);
-                            border-radius: 8px;
-                            cursor: pointer;
-                            font-family: &quot;Syne&quot;, sans-serif;
-                            font-weight: 700;
-                        "
-                    >
-                        🚪 Déconnexion
-                    </button>
-                </div>
-                <!-- Content -->
-                <div
-                    style="padding: 1.25rem 1.75rem; overflow-y: auto; flex: 1"
-                >
-                    <!-- Departments -->
-                    <div
-                        style="
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                            font-size: 0.62rem;
-                            color: var(--text-muted);
-                            letter-spacing: 2px;
-                            text-transform: uppercase;
-                            margin-bottom: 0.75rem;
-                        "
-                    >
-                        DÉPARTEMENTS & ACCÈS
-                    </div>
-                    <div
-                        id="pmDeptList"
-                        style="
-                            display: flex;
-                            flex-direction: column;
-                            gap: 0.5rem;
-                            margin-bottom: 1.5rem;
-                        "
-                    ></div>
-                    <!-- Change Password -->
-                    <div
-                        style="
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                            font-size: 0.62rem;
-                            color: var(--text-muted);
-                            letter-spacing: 2px;
-                            text-transform: uppercase;
-                            margin-bottom: 0.75rem;
-                            margin-top: 1rem;
-                        "
-                    >
-                        CHANGER LE MOT DE PASSE
-                    </div>
-                    <div
-                        style="
-                            background: var(--surface2);
-                            border: 1px solid var(--border);
-                            border-radius: 12px;
-                            padding: 1rem;
-                        "
-                    >
-                        <div
-                            style="
-                                display: grid;
-                                grid-template-columns: 1fr 1fr;
-                                gap: 0.75rem;
-                                margin-bottom: 0.75rem;
-                            "
-                        >
-                            <div>
-                                <label
-                                    style="
-                                        font-size: 0.7rem;
-                                        color: var(--text-muted);
-                                        display: block;
-                                        margin-bottom: 0.3rem;
-                                    "
-                                    >Département</label
-                                >
-                                <select
-                                    id="pmChangeDept"
-                                    style="
-                                        width: 100%;
-                                        background: var(--surface);
-                                        border: 1px solid var(--border);
-                                        border-radius: 8px;
-                                        color: var(--text);
-                                        font-family:
-                                            &quot;JetBrains Mono&quot;,
-                                            monospace;
-                                        font-size: 0.75rem;
-                                        padding: 0.5rem 0.75rem;
-                                        outline: none;
-                                    "
-                                ></select>
-                            </div>
-                            <div>
-                                <label
-                                    style="
-                                        font-size: 0.7rem;
-                                        color: var(--text-muted);
-                                        display: block;
-                                        margin-bottom: 0.3rem;
-                                    "
-                                    >Nouveau mot de passe</label
-                                >
-                                <input
-                                    id="pmNewPass"
-                                    type="password"
-                                    placeholder="Min. 8 caractères"
-                                    style="
-                                        width: 100%;
-                                        background: var(--surface);
-                                        border: 1px solid var(--border);
-                                        border-radius: 8px;
-                                        color: var(--text);
-                                        font-family:
-                                            &quot;JetBrains Mono&quot;,
-                                            monospace;
-                                        font-size: 0.78rem;
-                                        padding: 0.5rem 0.75rem;
-                                        outline: none;
-                                    "
-                                />
-                            </div>
-                        </div>
-                        <button
-                            onclick="pmChangePassword()"
-                            style="
-                                padding: 0.45rem 1.2rem;
-                                font-size: 0.75rem;
-                                background: rgba(0, 212, 255, 0.12);
-                                border: 1px solid rgba(0, 212, 255, 0.3);
-                                color: var(--accent);
-                                border-radius: 8px;
-                                cursor: pointer;
-                                font-family: &quot;Syne&quot;, sans-serif;
-                                font-weight: 700;
-                            "
-                        >
-                            🔑 Mettre à jour
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+
+
+
+
+
+
+
+
 
         <!-- ── KPI EDIT MODAL (permanent, reliable) ───────────────────────── -->
         <div
@@ -66766,1228 +66430,9 @@ Fournis: (1) évaluation du risque, (2) point clé de la tendance, (3) recommand
             </div>
         </div>
 
-        <!-- ── Manual KPI Entry Panel HTML ── -->
-        <div
-            id="kpiManualEntryPanel"
-            onclick="if (event.target === this) closeKMEPanel();"
-        >
-            <div class="kme-card" onclick="event.stopPropagation()">
-                <!-- Header -->
-                <div
-                    style="
-                        padding: 1.4rem 1.75rem;
-                        border-bottom: 1px solid var(--border);
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        flex-shrink: 0;
-                    "
-                >
-                    <div>
-                        <h3
-                            style="
-                                font-family: &quot;Syne&quot;, sans-serif;
-                                font-size: 1.2rem;
-                                font-weight: 800;
-                            "
-                        >
-                            📊 Saisie Manuelle KPIs
-                        </h3>
-                        <p
-                            style="
-                                font-family:
-                                    &quot;JetBrains Mono&quot;, monospace;
-                                font-size: 0.68rem;
-                                color: var(--text-muted);
-                                margin-top: 0.2rem;
-                            "
-                        >
-                            Enregistrez les valeurs du jour — historique
-                            conservé automatiquement
-                        </p>
-                    </div>
-                    <button
-                        onclick="closeKMEPanel()"
-                        style="
-                            background: transparent;
-                            border: 1px solid var(--border);
-                            color: var(--text-muted);
-                            width: 34px;
-                            height: 34px;
-                            border-radius: 8px;
-                            cursor: pointer;
-                            font-size: 1.1rem;
-                            flex-shrink: 0;
-                        "
-                    >
-                        ×
-                    </button>
-                </div>
-                <!-- Date selector -->
-                <div
-                    style="
-                        padding: 0.75rem 1.75rem;
-                        border-bottom: 1px solid var(--border);
-                        display: flex;
-                        align-items: center;
-                        gap: 1rem;
-                        flex-shrink: 0;
-                        background: rgba(0, 255, 157, 0.02);
-                    "
-                >
-                    <span
-                        style="
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                            font-size: 0.68rem;
-                            color: var(--text-muted);
-                        "
-                        >📅 Date :</span
-                    >
-                    <input
-                        type="date"
-                        id="kmeDate"
-                        style="
-                            background: var(--surface2);
-                            border: 1px solid rgba(0, 255, 157, 0.3);
-                            border-radius: 8px;
-                            color: var(--text);
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                            font-size: 0.8rem;
-                            padding: 0.35rem 0.75rem;
-                            outline: none;
-                            cursor: pointer;
-                        "
-                    />
-                    <span
-                        style="
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                            font-size: 0.65rem;
-                            color: var(--green);
-                            background: rgba(0, 255, 157, 0.08);
-                            border: 1px solid rgba(0, 255, 157, 0.2);
-                            border-radius: 6px;
-                            padding: 0.2rem 0.6rem;
-                        "
-                        id="kmeEntriesCount"
-                        >0 entrées</span
-                    >
-                    <button
-                        onclick="kmeExportHistory()"
-                        style="
-                            margin-left: auto;
-                            padding: 0.3rem 0.8rem;
-                            font-size: 0.68rem;
-                            background: rgba(0, 212, 255, 0.08);
-                            border: 1px solid rgba(0, 212, 255, 0.25);
-                            color: var(--accent);
-                            border-radius: 7px;
-                            cursor: pointer;
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                        "
-                    >
-                        📤 Exporter CSV
-                    </button>
-                </div>
-                <!-- Family tabs -->
-                <div
-                    style="
-                        display: flex;
-                        gap: 0;
-                        border-bottom: 1px solid var(--border);
-                        flex-shrink: 0;
-                        overflow-x: auto;
-                    "
-                >
-                    <button
-                        id="kmeTab-S"
-                        onclick="kmeSetFamily('S')"
-                        style="
-                            padding: 0.6rem 1.2rem;
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                            font-size: 0.68rem;
-                            font-weight: 700;
-                            border: none;
-                            background: transparent;
-                            color: #0066ff;
-                            cursor: pointer;
-                            border-bottom: 2px solid #0066ff;
-                            letter-spacing: 1px;
-                            flex-shrink: 0;
-                        "
-                    >
-                        S — SÉCURITÉ
-                    </button>
-                    <button
-                        id="kmeTab-Q"
-                        onclick="kmeSetFamily('Q')"
-                        style="
-                            padding: 0.6rem 1.2rem;
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                            font-size: 0.68rem;
-                            font-weight: 700;
-                            border: none;
-                            background: transparent;
-                            color: var(--text-muted);
-                            cursor: pointer;
-                            border-bottom: 2px solid transparent;
-                            letter-spacing: 1px;
-                            flex-shrink: 0;
-                        "
-                    >
-                        Q — QUALITÉ
-                    </button>
-                    <button
-                        id="kmeTab-C"
-                        onclick="kmeSetFamily('C')"
-                        style="
-                            padding: 0.6rem 1.2rem;
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                            font-size: 0.68rem;
-                            font-weight: 700;
-                            border: none;
-                            background: transparent;
-                            color: var(--text-muted);
-                            cursor: pointer;
-                            border-bottom: 2px solid transparent;
-                            letter-spacing: 1px;
-                            flex-shrink: 0;
-                        "
-                    >
-                        C — COÛT
-                    </button>
-                    <button
-                        id="kmeTab-D"
-                        onclick="kmeSetFamily('D')"
-                        style="
-                            padding: 0.6rem 1.2rem;
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                            font-size: 0.68rem;
-                            font-weight: 700;
-                            border: none;
-                            background: transparent;
-                            color: var(--text-muted);
-                            cursor: pointer;
-                            border-bottom: 2px solid transparent;
-                            letter-spacing: 1px;
-                            flex-shrink: 0;
-                        "
-                    >
-                        D — DÉLAI
-                    </button>
-                    <button
-                        id="kmeTab-P"
-                        onclick="kmeSetFamily('P')"
-                        style="
-                            padding: 0.6rem 1.2rem;
-                            font-family: &quot;JetBrains Mono&quot;, monospace;
-                            font-size: 0.68km;
-                            font-weight: 700;
-                            border: none;
-                            background: transparent;
-                            color: var(--text-muted);
-                            cursor: pointer;
-                            border-bottom: 2px solid transparent;
-                            letter-spacing: 1px;
-                            flex-shrink: 0;
-                        "
-                    >
-                        P — PERSONNEL
-                    </button>
-                </div>
-                <!-- KPI inputs area -->
-                <div
-                    id="kmeInputArea"
-                    style="
-                        padding: 1rem 1.75rem;
-                        overflow-y: auto;
-                        flex: 1;
-                        display: grid;
-                        grid-template-columns: 1fr 1fr;
-                        gap: 0.6rem;
-                    "
-                ></div>
-                <!-- Footer -->
-                <div
-                    style="
-                        padding: 0.85rem 1.75rem;
-                        border-top: 1px solid var(--border);
-                        display: flex;
-                        gap: 0.75rem;
-                        justify-content: flex-end;
-                        flex-shrink: 0;
-                        background: rgba(0, 0, 0, 0.2);
-                    "
-                >
-                    <button
-                        onclick="closeKMEPanel()"
-                        style="
-                            padding: 0.5rem 1.1rem;
-                            font-size: 0.78rem;
-                            background: transparent;
-                            border: 1px solid var(--border);
-                            color: var(--text-muted);
-                            border-radius: 8px;
-                            cursor: pointer;
-                        "
-                    >
-                        Annuler
-                    </button>
-                    <button
-                        onclick="kmeSaveEntries()"
-                        style="
-                            padding: 0.5rem 1.5rem;
-                            font-size: 0.78rem;
-                            background: linear-gradient(
-                                135deg,
-                                #00ff9d20,
-                                #00d4ff20
-                            );
-                            border: 1px solid rgba(0, 255, 157, 0.4);
-                            color: #00ff9d;
-                            border-radius: 8px;
-                            cursor: pointer;
-                            font-family: &quot;Syne&quot;, sans-serif;
-                            font-weight: 700;
-                            letter-spacing: 0.5px;
-                        "
-                    >
-                        💾 Enregistrer les valeurs
-                    </button>
-                </div>
-            </div>
-        </div>
 
-        <!-- ── FAB Button for manual KPI entry ── -->
-        <button
-            class="kpi-history-fab"
-            onclick="openKMEPanel()"
-            id="kpiEntryFab"
-            style="display: none"
-        >
-            ✏️ Saisie KPIs
-        </button>
 
-        <script>
-            // ════════════════════════════════════════════════════════════════════
-            //  PATCH 1: PROFILE MANAGER
-            // ════════════════════════════════════════════════════════════════════
 
-            // Extended password storage (overrides from original DEPARTMENTS)
-            let deptPasswords = JSON.parse(
-                localStorage.getItem("fgat_dept_passwords") || "{}",
-            );
-
-            function openProfileManager() {
-                const modal = document.getElementById("profileManagerModal");
-                if (!modal) return;
-
-                // Update current user display
-                const sess = currentSession;
-                if (sess) {
-                    const dept =
-                        typeof DEPARTMENTS !== "undefined"
-                            ? DEPARTMENTS[sess.dept]
-                            : null;
-                    document.getElementById("pmCurName").textContent =
-                        sess.user || "—";
-                    document.getElementById("pmCurDept").textContent = dept
-                        ? `${dept.icon} ${dept.label}`
-                        : sess.dept || "—";
-                } else {
-                    document.getElementById("pmCurName").textContent =
-                        "Non connecté";
-                    document.getElementById("pmCurDept").textContent = "";
-                }
-
-                // Render dept list
-                renderPMDeptList();
-
-                // Populate change-password dropdown
-                const sel = document.getElementById("pmChangeDept");
-                if (sel && typeof DEPARTMENTS !== "undefined") {
-                    sel.innerHTML = Object.entries(DEPARTMENTS)
-                        .map(
-                            ([k, v]) =>
-                                `<option value="${k}">${v.icon} ${v.label}</option>`,
-                        )
-                        .join("");
-                }
-
-                modal.classList.add("open");
-            }
-
-            function closeProfileManager() {
-                document
-                    .getElementById("profileManagerModal")
-                    .classList.remove("open");
-            }
-
-            function renderPMDeptList() {
-                const el = document.getElementById("pmDeptList");
-                if (!el || typeof DEPARTMENTS === "undefined") return;
-
-                const currentDept = currentSession?.dept;
-
-                el.innerHTML = Object.entries(DEPARTMENTS)
-                    .map(([key, dept]) => {
-                        const isActive = key === currentDept;
-                        const passOverride = deptPasswords[key];
-                        return `<div class="cfg-profile-card" style="${isActive ? "border-color:rgba(0,212,255,0.35);background:rgba(0,212,255,0.04);" : ""}">
-      <div class="cfg-profile-avatar" style="background:${dept.color}15;border-color:${dept.color}40;color:${dept.color};">
-        ${dept.icon}
-      </div>
-      <div style="flex:1;">
-        <div style="font-weight:700;font-size:0.85rem;">${dept.label}</div>
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--text-muted);">
-          Pages: ${Array.isArray(dept.pages) ? dept.pages.length + " accès" : "Tous"}
-          ${passOverride ? ' · <span style="color:var(--green);">MDP modifié</span>' : ""}
-        </div>
-      </div>
-      ${isActive ? '<span style="font-size:0.62rem;padding:0.2rem 0.6rem;background:rgba(0,212,255,0.12);border:1px solid rgba(0,212,255,0.3);color:var(--accent);border-radius:10px;font-family:JetBrains Mono,monospace;">CONNECTÉ</span>' : ""}
-    </div>`;
-                    })
-                    .join("");
-            }
-
-            function pmChangePassword() {
-                const deptKey = document.getElementById("pmChangeDept")?.value;
-                const newPass = document
-                    .getElementById("pmNewPass")
-                    ?.value?.trim();
-
-                if (!deptKey) {
-                    if (typeof toast === "function")
-                        toast("⚠️ Sélectionnez un département", "error");
-                    return;
-                }
-                if (!newPass || newPass.length < 4) {
-                    if (typeof toast === "function")
-                        toast(
-                            "⚠️ Mot de passe trop court (min 4 car.)",
-                            "error",
-                        );
-                    return;
-                }
-
-                // Override the password in memory and in storage
-                deptPasswords[deptKey] = newPass;
-                localStorage.setItem(
-                    "fgat_dept_passwords",
-                    JSON.stringify(deptPasswords),
-                );
-
-                // Update the actual DEPARTMENTS object
-                if (
-                    typeof DEPARTMENTS !== "undefined" &&
-                    DEPARTMENTS[deptKey]
-                ) {
-                    DEPARTMENTS[deptKey].pass = newPass;
-                }
-
-                document.getElementById("pmNewPass").value = "";
-                renderPMDeptList();
-                if (typeof toast === "function")
-                    toast(
-                        `✅ Mot de passe mis à jour pour ${DEPARTMENTS[deptKey]?.label || deptKey}`,
-                        "success",
-                    );
-            }
-
-            // Apply saved passwords on load
-            (function applyStoredPasswords() {
-                setTimeout(() => {
-                    if (typeof DEPARTMENTS === "undefined") return;
-                    Object.entries(deptPasswords).forEach(([key, pass]) => {
-                        if (DEPARTMENTS[key]) DEPARTMENTS[key].pass = pass;
-                    });
-                }, 500);
-            })();
-
-            // ════════════════════════════════════════════════════════════════════
-            //  PATCH 2: MANUAL KPI ENTRY WITH PERSISTENT HISTORY
-            // ════════════════════════════════════════════════════════════════════
-
-            const KME_STORE_KEY = "fgat_kpi_manual_history"; // { date: { kpiKey: value, ... }, ... }
-            let kmeHistory = {};
-            let kmeCurrentFamily = "S";
-
-            function kmeLoadHistory() {
-                try {
-                    kmeHistory = JSON.parse(
-                        localStorage.getItem(KME_STORE_KEY) || "{}",
-                    );
-                } catch (e) {
-                    kmeHistory = {};
-                }
-            }
-
-            function kmeSaveHistory() {
-                try {
-                    localStorage.setItem(
-                        KME_STORE_KEY,
-                        JSON.stringify(kmeHistory),
-                    );
-                } catch (e) {
-                    console.warn("KME save error", e);
-                }
-            }
-
-            function openKMEPanel() {
-                kmeLoadHistory();
-                const panel = document.getElementById("kpiManualEntryPanel");
-                if (!panel) return;
-
-                // Set today's date
-                const today = new Date().toISOString().slice(0, 10);
-                const datePicker = document.getElementById("kmeDate");
-                if (datePicker) datePicker.value = today;
-
-                kmeUpdateEntriesCount();
-                kmeSetFamily("S");
-                panel.classList.add("open");
-            }
-
-            function closeKMEPanel() {
-                document
-                    .getElementById("kpiManualEntryPanel")
-                    .classList.remove("open");
-            }
-
-            function kmeSetFamily(family) {
-                kmeCurrentFamily = family;
-
-                // Update tab styles
-                ["S", "Q", "C", "D", "P"].forEach((f) => {
-                    const tab = document.getElementById("kmeTab-" + f);
-                    if (!tab) return;
-                    const isActive = f === family;
-                    const color = isActive
-                        ? typeof KPI_DATABASE !== "undefined"
-                            ? KPI_DATABASE[f]?.color || "var(--accent)"
-                            : "var(--accent)"
-                        : "var(--text-muted)";
-                    tab.style.color = color;
-                    tab.style.borderBottomColor = isActive
-                        ? color
-                        : "transparent";
-                    tab.style.background = isActive
-                        ? color + "10"
-                        : "transparent";
-                });
-
-                kmeRenderInputs();
-            }
-
-            function kmeRenderInputs() {
-                const area = document.getElementById("kmeInputArea");
-                if (!area) return;
-
-                const date =
-                    document.getElementById("kmeDate")?.value ||
-                    new Date().toISOString().slice(0, 10);
-                const todayData = kmeHistory[date] || {};
-
-                if (typeof KPI_DATABASE === "undefined") {
-                    area.innerHTML =
-                        '<div style="grid-column:span 2;text-align:center;color:var(--text-muted);padding:2rem;font-size:0.8rem;">Base de données KPI non disponible</div>';
-                    return;
-                }
-
-                const family = KPI_DATABASE[kmeCurrentFamily];
-                if (!family) return;
-
-                area.innerHTML = family.kpis
-                    .map((kpi) => {
-                        const val =
-                            todayData[kpi.key] !== undefined
-                                ? todayData[kpi.key]
-                                : "";
-                        const hasVal = val !== "";
-                        const objText =
-                            kpi.objective !== null
-                                ? `Obj: ${kpi.type === "lower" ? "≤" : "≥"} ${kpi.objective} ${kpi.unit || ""}`
-                                : "";
-                        return `<div style="background:var(--surface2);border:1px solid ${hasVal ? "rgba(0,255,157,0.3)" : "var(--border)"};border-radius:10px;padding:0.75rem;transition:border-color 0.2s;">
-      <label style="font-size:0.68rem;color:var(--text-muted);display:block;margin-bottom:0.3rem;font-family:'JetBrains Mono',monospace;letter-spacing:0.3px;">
-        ${kpi.label}
-        ${objText ? `<span style="color:var(--accent);margin-left:0.4rem;opacity:0.7;">${objText}</span>` : ""}
-      </label>
-      <div style="display:flex;align-items:center;gap:0.5rem;">
-        <input type="number" step="any"
-          data-kpi="${kpi.key}"
-          value="${val}"
-          placeholder="—"
-          onchange="kmeOnChange(this)"
-          style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:700;padding:0.45rem 0.7rem;outline:none;min-width:0;transition:border-color 0.2s;"
-          onfocus="this.style.borderColor='rgba(0,255,157,0.5)'"
-          onblur="this.style.borderColor='var(--border)'">
-        <span style="font-size:0.65rem;color:var(--text-muted);flex-shrink:0;">${kpi.unit || ""}</span>
-        ${hasVal ? `<span style="color:var(--green);font-size:0.7rem;">✓</span>` : ""}
-      </div>
-    </div>`;
-                    })
-                    .join("");
-            }
-
-            function kmeOnChange(input) {
-                const date =
-                    document.getElementById("kmeDate")?.value ||
-                    new Date().toISOString().slice(0, 10);
-                const kpiKey = input.dataset.kpi;
-                const val = input.value.trim();
-
-                if (!kmeHistory[date]) kmeHistory[date] = {};
-
-                if (val === "" || val === null) {
-                    delete kmeHistory[date][kpiKey];
-                } else {
-                    kmeHistory[date][kpiKey] = parseFloat(val);
-                }
-
-                kmeUpdateEntriesCount();
-
-                // Visual feedback
-                const card = input.closest("div[style]");
-                if (card)
-                    card.style.borderColor = val
-                        ? "rgba(0,255,157,0.3)"
-                        : "var(--border)";
-            }
-
-            function kmeUpdateEntriesCount() {
-                const date =
-                    document.getElementById("kmeDate")?.value ||
-                    new Date().toISOString().slice(0, 10);
-                const count = Object.keys(kmeHistory[date] || {}).length;
-                const el = document.getElementById("kmeEntriesCount");
-                if (el)
-                    el.textContent = count + " entrée" + (count > 1 ? "s" : "");
-            }
-
-            function kmeSaveEntries() {
-                kmeSaveHistory();
-
-                // Inject manual history into kpiData for chart rendering
-                kmeInjectIntoKpiData();
-
-                if (typeof toast === "function") {
-                    const date =
-                        document.getElementById("kmeDate")?.value || "";
-                    const count = Object.keys(kmeHistory[date] || {}).length;
-                    toast(
-                        `✅ ${count} KPI(s) sauvegardés pour le ${date}`,
-                        "success",
-                    );
-                }
-
-                closeKMEPanel();
-
-                // Re-render charts if possible
-                if (typeof renderAll === "function") {
-                    try {
-                        renderAll();
-                    } catch (e) {}
-                }
-            }
-
-            function kmeInjectIntoKpiData() {
-                // Build synthetic kpiData from manual history
-                if (!Object.keys(kmeHistory).length) return;
-
-                if (typeof KPI_DATABASE === "undefined") return;
-
-                // Group by year-month
-                const byMonth = {};
-                Object.entries(kmeHistory).forEach(([date, vals]) => {
-                    const ym = date.slice(0, 7); // YYYY-MM
-                    if (!byMonth[ym]) byMonth[ym] = {};
-                    Object.entries(vals).forEach(([key, val]) => {
-                        if (!byMonth[ym][key]) byMonth[ym][key] = [];
-                        byMonth[ym][key].push({ date, value: val });
-                    });
-                });
-
-                // Inject into kpiData
-                if (typeof kpiData === "undefined" || !kpiData) {
-                    window.kpiData = {
-                        file: "Saisie Manuelle",
-                        last_updated: new Date().toISOString(),
-                        sheets: [],
-                    };
-                }
-
-                Object.entries(byMonth).forEach(([ym, kpiMap]) => {
-                    const [year, month] = ym.split("-").map(Number);
-                    const monthNames = [
-                        "",
-                        "Jan",
-                        "Fév",
-                        "Mar",
-                        "Apr",
-                        "Mai",
-                        "Jun",
-                        "Jul",
-                        "Aoû",
-                        "Sep",
-                        "Oct",
-                        "Nov",
-                        "Déc",
-                    ];
-
-                    // Build kpis object
-                    const kpis = {};
-                    Object.entries(kpiMap).forEach(([key, dailyArr]) => {
-                        const sorted = dailyArr.sort((a, b) =>
-                            a.date.localeCompare(b.date),
-                        );
-                        const latest = sorted[sorted.length - 1].value;
-                        const monthly_sum = sorted.reduce(
-                            (s, d) => s + d.value,
-                            0,
-                        );
-                        kpis[key] = {
-                            latest,
-                            monthly_sum,
-                            daily: sorted,
-                            _fromManual: true,
-                        };
-                    });
-
-                    // Remove existing manual sheet for this month
-                    if (kpiData.sheets) {
-                        kpiData.sheets = kpiData.sheets.filter(
-                            (s) =>
-                                !(
-                                    s._isManual &&
-                                    s.year === year &&
-                                    s.month === ym
-                                ),
-                        );
-                    } else {
-                        kpiData.sheets = [];
-                    }
-
-                    kpiData.sheets.push({
-                        month: ym,
-                        year,
-                        monthName: monthNames[month] || ym,
-                        kpis,
-                        _isManual: true,
-                    });
-                });
-
-                window.demoMode = false;
-
-                // Update month selectors
-                if (typeof updateMonthSelectors === "function") {
-                    try {
-                        updateMonthSelectors();
-                    } catch (e) {}
-                }
-            }
-
-            // Auto-inject on page load
-            window.addEventListener("load", function () {
-                setTimeout(() => {
-                    kmeLoadHistory();
-                    if (Object.keys(kmeHistory).length > 0) {
-                        kmeInjectIntoKpiData();
-                        if (typeof renderAll === "function") {
-                            try {
-                                renderAll();
-                            } catch (e) {}
-                        }
-                    }
-                }, 2000);
-            });
-
-            // Show/hide FAB based on current page
-            function kmeCheckFab() {
-                const fab = document.getElementById("kpiEntryFab");
-                if (!fab) return;
-                const sqcdpPage = document.getElementById("page-sqcdp");
-                fab.style.display =
-                    sqcdpPage && sqcdpPage.classList.contains("active")
-                        ? "flex"
-                        : "none";
-            }
-
-            // Patch nav function to show/hide FAB
-            const _origNavKme = window.nav;
-            window.nav = function (page, el) {
-                if (typeof _origNavKme === "function") _origNavKme(page, el);
-                setTimeout(kmeCheckFab, 100);
-            };
-            setTimeout(kmeCheckFab, 1000);
-
-            // Export history as CSV
-            function kmeExportHistory() {
-                const rows = [["Date", "KPI", "Valeur"]];
-                Object.entries(kmeHistory)
-                    .sort()
-                    .forEach(([date, vals]) => {
-                        Object.entries(vals).forEach(([key, val]) => {
-                            const label =
-                                typeof KPI_DATABASE !== "undefined"
-                                    ? Object.values(KPI_DATABASE)
-                                          .flatMap((f) => f.kpis)
-                                          .find((k) => k.key === key)?.label ||
-                                      key
-                                    : key;
-                            rows.push([date, label, val]);
-                        });
-                    });
-                const csv = rows
-                    .map((r) =>
-                        r
-                            .map(
-                                (v) =>
-                                    '"' + String(v).replace(/"/g, '""') + '"',
-                            )
-                            .join(","),
-                    )
-                    .join("\n");
-                const blob = new Blob([csv], {
-                    type: "text/csv;charset=utf-8;",
-                });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "fgat_kpi_historique.csv";
-                a.click();
-                URL.revokeObjectURL(url);
-            }
-
-            // When date changes in KME panel, re-render inputs
-            document
-                .getElementById("kmeDate")
-                ?.addEventListener("change", () => {
-                    kmeUpdateEntriesCount();
-                    kmeRenderInputs();
-                });
-
-            // ════════════════════════════════════════════════════════════════════
-            //  PATCH 3: KPI HOVER DETAIL — WORKS WITHOUT EXCEL
-            // ════════════════════════════════════════════════════════════════════
-
-            // Patch the original showKPIDetail to also use manual history data
-            const _origShowKPIDetail = window.showKPIDetail;
-            window.showKPIDetail = function (kpiKey, family) {
-                // Always try original first (it might open its own modal)
-                if (typeof _origShowKPIDetail === "function") {
-                    try {
-                        _origShowKPIDetail(kpiKey, family);
-                        return;
-                    } catch (e) {}
-                }
-                // Fallback: show our own simple detail
-                showKPIDetailFallback(kpiKey, family);
-            };
-
-            function showKPIDetailFallback(kpiKey, family) {
-                kmeLoadHistory();
-
-                if (typeof KPI_DATABASE === "undefined") return;
-
-                const familyConfig = family
-                    ? KPI_DATABASE[family]
-                    : Object.values(KPI_DATABASE).reduce(
-                          (acc, f) =>
-                              acc ||
-                              (f.kpis.find((k) => k.key === kpiKey) ? f : null),
-                          null,
-                      );
-
-                const kpiConfig = Object.values(KPI_DATABASE)
-                    .flatMap((f) => f.kpis)
-                    .find((k) => k.key === kpiKey);
-                if (!kpiConfig) return;
-
-                // Build history data from manual entries
-                const historyEntries = [];
-                Object.entries(kmeHistory)
-                    .sort()
-                    .forEach(([date, vals]) => {
-                        if (vals[kpiKey] !== undefined) {
-                            historyEntries.push({ date, value: vals[kpiKey] });
-                        }
-                    });
-
-                // Also get data from kpiData if available
-                const sheetKpiData =
-                    typeof getKPI === "function" ? getKPI(kpiKey) : null;
-                if (sheetKpiData?.daily?.length) {
-                    sheetKpiData.daily.forEach((d) => {
-                        if (!historyEntries.find((h) => h.date === d.date)) {
-                            historyEntries.push(d);
-                        }
-                    });
-                    historyEntries.sort((a, b) => a.date.localeCompare(b.date));
-                }
-
-                const latest = historyEntries.length
-                    ? historyEntries[historyEntries.length - 1].value
-                    : null;
-                const obj = kpiConfig.objective;
-                const isGood =
-                    latest !== null && obj !== null
-                        ? kpiConfig.type === "lower"
-                            ? latest <= obj
-                            : latest >= obj
-                        : null;
-                const statusColor =
-                    isGood === null
-                        ? "var(--text-muted)"
-                        : isGood
-                          ? "var(--green)"
-                          : "var(--red)";
-
-                // Create/reuse a simple modal
-                let modal = document.getElementById("kpiDetailFallbackModal");
-                if (!modal) {
-                    modal = document.createElement("div");
-                    modal.id = "kpiDetailFallbackModal";
-                    modal.style.cssText =
-                        "position:fixed;inset:0;z-index:99996;background:rgba(0,0,0,0.75);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;transition:opacity 0.3s;";
-                    modal.onclick = (e) => {
-                        if (e.target === modal) {
-                            modal.style.opacity = "0";
-                            setTimeout(
-                                () => (modal.style.display = "none"),
-                                300,
-                            );
-                        }
-                    };
-                    document.body.appendChild(modal);
-                }
-
-                const familyColor = familyConfig?.color || "var(--accent)";
-
-                modal.innerHTML = `<div onclick="event.stopPropagation()" style="background:var(--surface);border:1px solid ${familyColor}40;border-radius:20px;width:min(700px,94vw);max-height:88vh;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 40px 100px rgba(0,0,0,0.8);">
-    <div style="height:3px;background:linear-gradient(90deg,${familyColor},${familyColor}88);"></div>
-
-    <!-- Header -->
-    <div style="padding:1.4rem 1.75rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;">
-      <div>
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:${familyColor};text-transform:uppercase;letter-spacing:2px;margin-bottom:0.3rem;">${familyConfig?.name || family || ""}</div>
-        <h3 style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;">${kpiConfig.label}</h3>
-        <div style="display:flex;align-items:center;gap:0.75rem;margin-top:0.4rem;">
-          ${latest !== null ? `<span style="font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:900;color:${statusColor};">${latest} <span style="font-size:0.9rem;">${kpiConfig.unit || ""}</span></span>` : '<span style="font-family:JetBrains Mono,monospace;font-size:1.1rem;color:var(--text-muted);">—</span>'}
-          ${obj !== null ? `<span style="font-size:0.7rem;padding:0.2rem 0.6rem;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;color:var(--text-muted);font-family:JetBrains Mono,monospace;">Obj: ${kpiConfig.type === "lower" ? "≤" : "≥"} ${obj}</span>` : ""}
-          ${isGood !== null ? `<span style="font-size:0.72rem;padding:0.2rem 0.7rem;border-radius:8px;font-weight:700;background:${isGood ? "rgba(0,255,157,0.12)" : "rgba(255,51,102,0.12)"};color:${isGood ? "var(--green)" : "var(--red)"};">${isGood ? "✅ Objectif OK" : "❌ Hors objectif"}</span>` : ""}
-        </div>
-      </div>
-      <button onclick="this.closest('#kpiDetailFallbackModal').style.opacity='0';setTimeout(()=>this.closest('#kpiDetailFallbackModal').style.display='none',300)" style="background:transparent;border:1px solid var(--border);color:var(--text-muted);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:1.1rem;flex-shrink:0;">×</button>
-    </div>
-
-    <!-- Chart -->
-    <div style="padding:1rem 1.75rem;border-bottom:1px solid var(--border);flex-shrink:0;">
-      ${
-          historyEntries.length > 0
-              ? `<canvas id="kpiDetailFallbackChart" style="max-height:180px;"></canvas>`
-              : `<div style="text-align:center;padding:1.5rem;color:var(--text-muted);">
-          <div style="font-size:2rem;margin-bottom:0.5rem;">📊</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">Aucune donnée historique</div>
-          <button onclick="openKMEPanel()" style="margin-top:0.75rem;padding:0.4rem 1rem;font-size:0.72rem;background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.3);color:var(--green);border-radius:8px;cursor:pointer;">✏️ Saisir les valeurs</button>
-        </div>`
-      }
-    </div>
-
-    <!-- History table -->
-    <div style="padding:1rem 1.75rem;overflow-y:auto;flex:1;">
-      <div style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:0.75rem;">HISTORIQUE</div>
-      ${
-          historyEntries.length > 0
-              ? `<table style="width:100%;border-collapse:collapse;">
-          <thead><tr style="background:var(--surface2);">
-            <th style="padding:0.45rem 0.75rem;border-bottom:1px solid var(--border);text-align:left;font-family:JetBrains Mono,monospace;font-size:0.62rem;color:var(--text-muted);">DATE</th>
-            <th style="padding:0.45rem 0.75rem;border-bottom:1px solid var(--border);text-align:right;font-family:JetBrains Mono,monospace;font-size:0.62rem;color:var(--text-muted);">VALEUR</th>
-            <th style="padding:0.45rem 0.75rem;border-bottom:1px solid var(--border);text-align:center;font-family:JetBrains Mono,monospace;font-size:0.62rem;color:var(--text-muted);">STATUT</th>
-          </tr></thead>
-          <tbody>${[...historyEntries]
-              .reverse()
-              .slice(0, 20)
-              .map((entry) => {
-                  const ok =
-                      obj !== null
-                          ? kpiConfig.type === "lower"
-                              ? entry.value <= obj
-                              : entry.value >= obj
-                          : null;
-                  return `<tr style="border-bottom:1px solid var(--border);">
-              <td style="padding:0.4rem 0.75rem;font-family:JetBrains Mono,monospace;font-size:0.75rem;">${entry.date}</td>
-              <td style="padding:0.4rem 0.75rem;font-family:JetBrains Mono,monospace;font-size:0.78rem;font-weight:700;text-align:right;color:${ok === null ? "var(--text)" : ok ? "var(--green)" : "var(--red)"};">${entry.value} ${kpiConfig.unit || ""}</td>
-              <td style="padding:0.4rem 0.75rem;text-align:center;">${ok === null ? "—" : ok ? "✅" : "❌"}</td>
-            </tr>`;
-              })
-              .join("")}</tbody>
-        </table>`
-              : `<div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:0.8rem;">Commencez la saisie manuelle pour voir l'historique ici.</div>`
-      }
-      <div style="margin-top:1rem;display:flex;justify-content:flex-end;">
-        <button onclick="openKMEPanel()" style="padding:0.4rem 1rem;font-size:0.72rem;background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.3);color:var(--green);border-radius:8px;cursor:pointer;font-family:JetBrains Mono,monospace;">✏️ Saisir nouvelles valeurs</button>
-      </div>
-    </div>
-  </div>`;
-
-                modal.style.display = "flex";
-                modal.style.opacity = "0";
-                setTimeout(() => (modal.style.opacity = "1"), 10);
-
-                // Render chart if we have data
-                if (historyEntries.length > 0) {
-                    setTimeout(() => {
-                        const ctx = document.getElementById(
-                            "kpiDetailFallbackChart",
-                        );
-                        if (!ctx || typeof Chart === "undefined") return;
-                        try {
-                            const labels = historyEntries.map((e) =>
-                                e.date.slice(5).replace("-", "/"),
-                            );
-                            const values = historyEntries.map((e) => e.value);
-                            const colors = values.map((v) =>
-                                obj === null
-                                    ? "#00d4ff"
-                                    : (
-                                            kpiConfig.type === "lower"
-                                                ? v <= obj
-                                                : v >= obj
-                                        )
-                                      ? "#00ff9d"
-                                      : "#ff3366",
-                            );
-
-                            new Chart(ctx, {
-                                type: "line",
-                                data: {
-                                    labels,
-                                    datasets: [
-                                        {
-                                            label: kpiConfig.label,
-                                            data: values,
-                                            borderColor: familyColor,
-                                            backgroundColor: familyColor + "20",
-                                            pointBackgroundColor: colors,
-                                            pointBorderColor: colors,
-                                            pointRadius: 5,
-                                            tension: 0.3,
-                                            fill: true,
-                                        },
-                                        ...(obj !== null
-                                            ? [
-                                                  {
-                                                      label: "Objectif",
-                                                      data: values.map(
-                                                          () => obj,
-                                                      ),
-                                                      borderColor:
-                                                          "rgba(255,255,255,0.2)",
-                                                      borderDash: [5, 4],
-                                                      borderWidth: 1.5,
-                                                      pointRadius: 0,
-                                                      fill: false,
-                                                  },
-                                              ]
-                                            : []),
-                                    ],
-                                },
-                                options: {
-                                    responsive: true,
-                                    maintainAspectRatio: false,
-                                    plugins: {
-                                        legend: {
-                                            position: "top",
-                                            labels: {
-                                                boxWidth: 10,
-                                                font: { size: 9 },
-                                                color: "rgba(255,255,255,0.6)",
-                                            },
-                                        },
-                                    },
-                                    scales: {
-                                        x: {
-                                            grid: {
-                                                color: "rgba(255,255,255,0.04)",
-                                            },
-                                            ticks: {
-                                                color: "rgba(255,255,255,0.4)",
-                                                font: { size: 9 },
-                                            },
-                                        },
-                                        y: {
-                                            grid: {
-                                                color: "rgba(255,255,255,0.04)",
-                                            },
-                                            ticks: {
-                                                color: "rgba(255,255,255,0.4)",
-                                                font: { size: 9 },
-                                            },
-                                            beginAtZero: true,
-                                        },
-                                    },
-                                },
-                            });
-                        } catch (e) {
-                            console.warn("Chart render error", e);
-                        }
-                    }, 150);
-                }
-            }
-
-            // ════════════════════════════════════════════════════════════════════
-            //  PATCH 4: ADD "SAISIE KPI" SECTION TO CONFIG PAGE
-            // ════════════════════════════════════════════════════════════════════
-            (function addKMESectionToConfig() {
-                setTimeout(() => {
-                    const configPage = document.getElementById("page-config");
-                    if (!configPage) return;
-                    if (document.getElementById("kmeConfigSection")) return;
-
-                    // Find the ph-right in config page and add the section after it
-                    const section = document.createElement("div");
-                    section.id = "kmeConfigSection";
-                    section.innerHTML = `
-      </div>
-      <div class="section-title">🖊️ Saisie Manuelle & Historique KPIs</div>
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:2rem;">
-        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">Saisissez manuellement les valeurs des KPIs quotidiens. L'historique est persistant et affiché dans les graphiques.</p>
-        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
-          <button onclick="openKMEPanel()" style="padding:0.6rem 1.4rem;font-size:0.8rem;background:linear-gradient(135deg,rgba(0,255,157,0.15),rgba(0,212,255,0.15));border:1px solid rgba(0,255,157,0.4);color:#00ff9d;border-radius:10px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;">✏️ Ouvrir la saisie KPIs</button>
-          <button onclick="kmeShowHistorySummary()" style="padding:0.6rem 1.4rem;font-size:0.8rem;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.25);color:var(--accent);border-radius:10px;cursor:pointer;font-family:'Syne',sans-serif;">📅 Voir l'historique</button>
-          <button onclick="kmeExportHistory()" style="padding:0.6rem 1.4rem;font-size:0.8rem;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text-muted);border-radius:10px;cursor:pointer;font-family:'Syne',sans-serif;">📤 Exporter CSV</button>
-          <button onclick="kmeConfirmClearHistory()" style="padding:0.6rem 1.4rem;font-size:0.8rem;background:rgba(255,51,102,0.08);border:1px solid rgba(255,51,102,0.2);color:var(--red);border-radius:10px;cursor:pointer;font-family:'Syne',sans-serif;">🗑 Effacer historique</button>
-        </div>
-        <div id="kmeHistorySummaryDiv" style="display:none;margin-top:1rem;"></div>
-      </div>
-      <div class="section-title">👤 Profils Utilisateurs</div>
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:2rem;">
-        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">Gérez les accès par département et changez les mots de passe.</p>
-        <div style="display:flex;gap:0.75rem;">
-          <button onclick="openProfileManager()" style="padding:0.6rem 1.4rem;font-size:0.8rem;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);color:var(--accent);border-radius:10px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;">👤 Gérer les profils</button>
-          <button onclick="doLogout()" style="padding:0.6rem 1.4rem;font-size:0.8rem;background:rgba(255,51,102,0.1);border:1px solid rgba(255,51,102,0.3);color:var(--red);border-radius:10px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;">🚪 Se déconnecter</button>
-        </div>
-      </div>`;
-
-                    // Insert after the page header
-                    const ph = configPage.querySelector(".ph");
-                    if (ph && ph.nextSibling) {
-                        configPage.insertBefore(section, ph.nextSibling);
-                    } else {
-                        configPage.appendChild(section);
-                    }
-                }, 300);
-            })();
-
-            function kmeShowHistorySummary() {
-                kmeLoadHistory();
-                const div = document.getElementById("kmeHistorySummaryDiv");
-                if (!div) return;
-
-                if (!Object.keys(kmeHistory).length) {
-                    div.innerHTML =
-                        '<div style="font-family:JetBrains Mono,monospace;font-size:0.75rem;color:var(--text-muted);padding:0.5rem;">Aucun historique. Commencez la saisie manuelle.</div>';
-                    div.style.display = "block";
-                    return;
-                }
-
-                const rows = Object.entries(kmeHistory)
-                    .sort((a, b) => b[0].localeCompare(a[0]))
-                    .slice(0, 10);
-                div.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.75rem;">
-    <thead><tr style="background:var(--surface2);">
-      <th style="padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);text-align:left;font-family:JetBrains Mono,monospace;font-size:0.6rem;color:var(--text-muted);">DATE</th>
-      <th style="padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);text-align:left;font-family:JetBrains Mono,monospace;font-size:0.6rem;color:var(--text-muted);">KPIs SAISIS</th>
-    </tr></thead>
-    <tbody>${rows
-        .map(([date, vals]) => {
-            const count = Object.keys(vals).length;
-            return `<tr style="border-bottom:1px solid var(--border);">
-        <td style="padding:0.4rem 0.6rem;font-family:JetBrains Mono,monospace;">${date}</td>
-        <td style="padding:0.4rem 0.6rem;">
-          <span style="background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.25);color:var(--green);border-radius:8px;padding:0.15rem 0.5rem;font-family:JetBrains Mono,monospace;font-size:0.65rem;">${count} KPI${count > 1 ? "s" : ""}</span>
-          <button onclick="event.stopPropagation();kmeDeleteDay('${date}')" style="margin-left:0.5rem;padding:0.1rem 0.35rem;font-size:0.6rem;background:rgba(255,51,102,0.1);border:1px solid rgba(255,51,102,0.2);color:var(--red);border-radius:4px;cursor:pointer;">✕</button>
-        </td>
-      </tr>`;
-        })
-        .join("")}</tbody>
-  </table>`;
-                div.style.display = "block";
-            }
-
-            function kmeDeleteDay(date) {
-                if (!confirm("Supprimer les données du " + date + " ?")) return;
-                delete kmeHistory[date];
-                kmeSaveHistory();
-                kmeShowHistorySummary();
-                if (typeof toast === "function")
-                    toast("🗑 Données du " + date + " supprimées", "info");
-            }
-
-            function kmeConfirmClearHistory() {
-                if (
-                    !confirm(
-                        "Effacer TOUT l'historique KPI manuel ? Cette action est irréversible.",
-                    )
-                )
-                    return;
-                kmeHistory = {};
-                kmeSaveHistory();
-                if (typeof toast === "function")
-                    toast("🗑 Historique effacé", "info");
-            }
-
-            // ════════════════════════════════════════════════════════════════════
-            //  PATCH 5: CHART EMPTY STATE — show "Saisir données" placeholder
-            // ════════════════════════════════════════════════════════════════════
-            // Intercept makeChart to show placeholder when no data
-            const _origMakeChart = window.makeChart;
-            window.makeChart = function (id, config) {
-                // Check if all datasets have 0 or undefined data
-                const hasData = config?.data?.datasets?.some((ds) =>
-                    ds.data?.some(
-                        (v) => v !== null && v !== undefined && v !== 0,
-                    ),
-                );
-
-                if (!hasData) {
-                    const canvas = document.getElementById(id);
-                    if (canvas) {
-                        const parent = canvas.parentElement;
-                        // Only add placeholder if no existing placeholder
-                        if (!parent.querySelector(".chart-empty-placeholder")) {
-                            canvas.style.display = "none";
-                            const placeholder = document.createElement("div");
-                            placeholder.className = "chart-empty-placeholder";
-                            placeholder.innerHTML = `
-          <div class="cep-icon">📊</div>
-          <div class="cep-text">Aucune donnée — chargez un fichier Excel</div>
-          <div class="cep-text" style="opacity:0.6;">ou utilisez la saisie manuelle</div>
-          <button class="cep-btn" onclick="openKMEPanel()">✏️ Saisir les KPIs</button>`;
-                            parent.appendChild(placeholder);
-                        }
-                    }
-                    return;
-                }
-
-                // Remove placeholder if it exists
-                const canvas2 = document.getElementById(id);
-                if (canvas2) {
-                    canvas2.style.display = "";
-                    const ph = canvas2.parentElement?.querySelector(
-                        ".chart-empty-placeholder",
-                    );
-                    if (ph) ph.remove();
-                }
-
-                if (typeof _origMakeChart === "function")
-                    return _origMakeChart(id, config);
-            };
-
-            console.log(
-                "[FGAT Patch v2.0] Loaded: Profile Manager + Manual KPI Entry + KPI Detail Fallback + Chart Placeholders",
-            );
-        </script>
 
         <!-- ═══════════════════════════════════════════════════════════════════════
      PATCH v3.0
@@ -73031,33 +71476,14 @@ ${this.generateInterpretation(metrics)}
         })();
         </script>
 
-        <!-- ════════════════════════════════════════════════════════════════════
+            <!-- ════════════════════════════════════════════════════════════════════
              FIREBASE AUTH  (Phase 2 — figeac-aero dashboard migration)
-             Wires the existing #authScreen (6 department tiles + identifier +
-             mot de passe) to Firebase Auth + Firestore. Also adds a
-             "Créer un compte" tab on the same screen for new users.
+             Wires the existing #authScreen (6 department tiles + email +
+             mot de passe) to Firebase Auth + Firestore. Single login flow:
+             first sign-in auto-creates the account (no signup tab, no email
+             verification).
         ════════════════════════════════════════════════════════════════════ -->
         <style>
-            /* Mode toggle (Connexion / Créer un compte) on the existing #authScreen */
-            .fb-mode-tabs {
-                display: flex; gap: 4px; margin-bottom: 1.1rem;
-                background: rgba(0,0,0,0.25); padding: 4px; border-radius: 10px;
-            }
-            .fb-mode-tab {
-                flex: 1; padding: 10px; background: transparent; border: 0;
-                color: var(--text-muted, #94a3b8); font: inherit; font-size: 0.78rem;
-                font-weight: 600; border-radius: 7px; cursor: pointer;
-                letter-spacing: 0.05em; text-transform: uppercase;
-                transition: all 0.18s;
-            }
-            .fb-mode-tab.active {
-                background: rgba(0,212,255,0.12);
-                color: var(--accent, #00d4ff);
-                box-shadow: inset 0 0 0 1px rgba(0,212,255,0.30);
-            }
-            .fb-only-signup { display: none; }
-            #authScreen.signup-mode .fb-only-signup { display: block; }
-            #authScreen.signup-mode .fb-only-login { display: none; }
             .fb-auth-msg {
                 margin-top: 0.7rem; padding: 0.55rem 0.75rem; border-radius: 8px;
                 font-size: 0.75rem; display: none;
@@ -73106,8 +71532,6 @@ ${this.generateInterpretation(metrics)}
             #authScreen .auth-dept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
             #authScreen .auth-dept-btn { padding: 1.25rem 0.75rem; border-radius: 16px; border: 1px solid rgba(0, 212, 255, 0.1); background: linear-gradient(135deg, rgba(15, 22, 35, 0.8) 0%, rgba(8, 12, 20, 0.9) 100%); color: var(--text-muted); font-size: 0.85rem; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
             #authScreen .auth-dept-btn .dept-icon { font-size: 1rem; margin-bottom: 0.1rem; }
-            #authScreen .fb-mode-tabs { margin-bottom: 0.7rem; padding: 3px; }
-            #authScreen .fb-mode-tab { padding: 7px; font-size: 0.7rem; }
             #authScreen .auth-field { margin-bottom: 0.55rem; }
             #authScreen .auth-field label { font-size: 0.6rem; margin-bottom: 0.2rem; }
             #authScreen .auth-field input { padding: 0.5rem 0.7rem; font-size: 0.78rem; border-radius: 8px; }
@@ -73118,11 +71542,11 @@ ${this.generateInterpretation(metrics)}
         </style>
 
         <script type="module">
-            // import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+            import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
             import {
                 getAuth, onAuthStateChanged,
                 createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut,
-                sendEmailVerification, sendPasswordResetEmail, updateProfile
+                sendPasswordResetEmail, updateProfile
             } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
             import {
                 getFirestore, doc, getDoc, setDoc, serverTimestamp
@@ -73137,9 +71561,15 @@ ${this.generateInterpretation(metrics)}
                 appId: "1:572812849841:web:65441247dd0da9bb56e890"
             };
             const ALLOWED_DOMAIN = "@figeac-aero.com";
+            // Personal emails allowed in addition to the company domain
+            // (e.g. interns without a @figeac-aero.com address).
+            const ALLOWED_EMAILS = [
+                "emnalabben0@gmail.com"
+            ];
             const BOOTSTRAP_ADMINS = [
                 "aya.ouersighni@figeac-aero.com",
-                "hafiz.benamara@figeac-aero.com"
+                "hafiz.benamara@figeac-aero.com",
+                "emnalabben0@gmail.com"
             ];
 
             const app = initializeApp(firebaseConfig);
@@ -73151,7 +71581,7 @@ ${this.generateInterpretation(metrics)}
             window.fbDb = db;
             window.fbCurrentUser = null;
 
-            // ---- Inject signup-only fields + mode tabs into the existing #authScreen ----
+            // ---- Adapt the existing #authScreen fields for Firebase login ----
             const authScreen = document.getElementById("authScreen");
             const authCard = authScreen ? authScreen.querySelector(".auth-card") : null;
             const userField = document.getElementById("authUser");
@@ -73160,33 +71590,16 @@ ${this.generateInterpretation(metrics)}
             const loginBtn = authCard ? authCard.querySelector(".auth-btn") : null;
 
             if (authCard && userField && passField) {
-                // 1) Mode tabs above identifier field
+                // 1) Repurpose "Identifiant" → "Email professionnel"
                 const userFieldWrap = userField.closest(".auth-field");
-                const modeTabs = document.createElement("div");
-                modeTabs.className = "fb-mode-tabs";
-                modeTabs.innerHTML = `
-                    <button type="button" class="fb-mode-tab active" data-fb-mode="login">Connexion</button>
-                    <button type="button" class="fb-mode-tab" data-fb-mode="signup">Créer un compte</button>
-                `;
-                userFieldWrap.parentNode.insertBefore(modeTabs, userFieldWrap);
-
-                // 2) Signup-only "Nom complet" field (above identifier)
-                const nameWrap = document.createElement("div");
-                nameWrap.className = "auth-field fb-only-signup";
-                nameWrap.innerHTML = `
-                    <label>Nom complet</label>
-                    <input type="text" id="fbAuthName" placeholder="Prénom Nom" autocomplete="name">
-                `;
-                userFieldWrap.parentNode.insertBefore(nameWrap, userFieldWrap);
-
-                // 3) Repurpose "Identifiant" → "Email professionnel" (works for both modes)
                 const userLabel = userFieldWrap.querySelector("label");
                 if (userLabel) userLabel.textContent = "Email professionnel";
                 userField.type = "email";
                 userField.placeholder = "prenom.nom@figeac-aero.com";
                 userField.autocomplete = "email";
+                passField.autocomplete = "current-password";
 
-                // 4) Status message + forgot password (below login button)
+                // 2) Status message + forgot password (below login button)
                 const msgEl = document.createElement("div");
                 msgEl.id = "fbAuthMsg";
                 msgEl.className = "fb-auth-msg";
@@ -73199,26 +71612,6 @@ ${this.generateInterpretation(metrics)}
                 forgotBtn.className = "fb-only-login";
                 errEl.parentNode.insertBefore(forgotBtn, errEl);
 
-                // 5) Mode switching
-                let mode = "login";
-                function setMode(next) {
-                    mode = next;
-                    authScreen.classList.toggle("signup-mode", next === "signup");
-                    modeTabs.querySelectorAll(".fb-mode-tab").forEach(b => {
-                        b.classList.toggle("active", b.dataset.fbMode === next);
-                    });
-                    if (loginBtn) loginBtn.textContent = next === "signup"
-                        ? "✨ Créer mon compte"
-                        : "🔐 Connexion";
-                    passField.autocomplete = next === "signup" ? "new-password" : "current-password";
-                    showMsg("", null);
-                    if (errEl) errEl.textContent = "";
-                }
-                modeTabs.querySelectorAll(".fb-mode-tab").forEach(btn => {
-                    btn.addEventListener("click", () => setMode(btn.dataset.fbMode));
-                });
-                window.fbSetAuthMode = setMode;
-
                 function showMsg(text, kind) {
                     msgEl.textContent = text;
                     msgEl.className = "fb-auth-msg" + (kind ? " " + kind : "");
@@ -73228,7 +71621,10 @@ ${this.generateInterpretation(metrics)}
                 // 6) Forgot password
                 forgotBtn.addEventListener("click", async () => {
                     const email = userField.value.trim().toLowerCase();
-                    // Email validation disabled
+                    if (!email.endsWith(ALLOWED_DOMAIN)) {
+                        showMsg(`Entrez votre email ${ALLOWED_DOMAIN}.`, "error");
+                        return;
+                    }
                     try {
                         await sendPasswordResetEmail(auth, email);
                         showMsg("Email de réinitialisation envoyé.", "success");
@@ -73266,19 +71662,17 @@ ${this.generateInterpretation(metrics)}
             };
 
             // ---- Override the existing doLogin() to use Firebase ----
-            // Keep selectedDept, applyDeptRestrictions, hideAuthScreen as they are.
+            // Single flow: workers enter email + password and sign in.
+            // First sign-in auto-creates the account (no separate signup, no email verification).
             window.doLogin = async function () {
                 const email = (document.getElementById("authUser").value || "").trim().toLowerCase();
                 const pwd = document.getElementById("authPass").value;
-                const nameEl = document.getElementById("fbAuthName");
-                const name = nameEl ? nameEl.value.trim() : "";
                 const dept = window.selectedDept;
-                const mode = document.getElementById("authScreen")?.classList.contains("signup-mode") ? "signup" : "login";
 
                 const show = (t, k) => window.fbShowAuthMsg ? window.fbShowAuthMsg(t, k) : (errEl.textContent = t);
 
                 if (!dept) { show("⚠ Sélectionnez un département", "error"); return; }
-                if (!email.endsWith(ALLOWED_DOMAIN)) {
+                if (!email.endsWith(ALLOWED_DOMAIN) && !ALLOWED_EMAILS.includes(email)) {
                     show(`Seuls les emails ${ALLOWED_DOMAIN} sont autorisés.`, "error"); return;
                 }
                 if (!pwd || pwd.length < 6) { show("Mot de passe (6 caractères min).", "error"); return; }
@@ -73287,29 +71681,37 @@ ${this.generateInterpretation(metrics)}
                 show("", null);
 
                 try {
-                    if (mode === "signup") {
-                        if (!name) { show("Veuillez saisir votre nom complet.", "error"); return; }
-                        const cred = await createUserWithEmailAndPassword(auth, email, pwd);
-                        await updateProfile(cred.user, { displayName: name });
-                        const role = BOOTSTRAP_ADMINS.includes(email) ? "admin" : "worker";
-                        await setDoc(doc(db, "users", cred.user.uid), {
-                            name, email,
-                            departmentKey: dept,
-                            department: DEPT_LABELS[dept] || dept,
-                            role,
-                            emailVerified: false,
-                            createdAt: serverTimestamp()
-                        });
-                        await sendEmailVerification(cred.user);
-                        await signOut(auth);
-                        show("Compte créé. Vérifiez votre email pour activer votre compte, puis connectez-vous.", "success");
-                        if (window.fbSetAuthMode) window.fbSetAuthMode("login");
-                    } else {
-                        await signInWithEmailAndPassword(auth, email, pwd);
-                        // The rest happens in onAuthStateChanged below.
-                    }
+                    await signInWithEmailAndPassword(auth, email, pwd);
+                    // The rest happens in onAuthStateChanged below.
                 } catch (err) {
-                    show(friendlyError(err), "error");
+                    const code = err?.code || "";
+                    if (code.includes("user-not-found") || code.includes("invalid-credential")) {
+                        // No account yet → create it on the fly with this email/password.
+                        try {
+                            const name = email.split("@")[0].split(".")
+                                .map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(" ");
+                            const cred = await createUserWithEmailAndPassword(auth, email, pwd);
+                            await updateProfile(cred.user, { displayName: name });
+                            const role = BOOTSTRAP_ADMINS.includes(email) ? "admin" : "worker";
+                            await setDoc(doc(db, "users", cred.user.uid), {
+                                name, email,
+                                departmentKey: dept,
+                                department: DEPT_LABELS[dept] || dept,
+                                role,
+                                createdAt: serverTimestamp()
+                            });
+                            // Logged in immediately via onAuthStateChanged below.
+                        } catch (err2) {
+                            // Account exists but password was wrong
+                            if ((err2?.code || "").includes("email-already-in-use")) {
+                                show("Mot de passe incorrect.", "error");
+                            } else {
+                                show(friendlyError(err2), "error");
+                            }
+                        }
+                    } else {
+                        show(friendlyError(err), "error");
+                    }
                 } finally {
                     if (loginBtn) { loginBtn.disabled = false; loginBtn.style.opacity = "1"; }
                 }
@@ -73333,11 +71735,6 @@ ${this.generateInterpretation(metrics)}
                     window.fbCurrentUser = null;
                     return;
                 }
-                if (!user.emailVerified && !BOOTSTRAP_ADMINS.includes(user.email)) {
-                    window.fbShowAuthMsg?.("Email non vérifié. Cliquez sur le lien envoyé à " + user.email + ".", "error");
-                    await signOut(auth);
-                    return;
-                }
                 const uref = doc(db, "users", user.uid);
                 const snap = await getDoc(uref);
                 let profile;
@@ -73349,7 +71746,6 @@ ${this.generateInterpretation(metrics)}
                         departmentKey: window.selectedDept || "",
                         department: DEPT_LABELS[window.selectedDept] || "",
                         role,
-                        emailVerified: user.emailVerified,
                         createdAt: serverTimestamp()
                     };
                     await setDoc(uref, profile);
@@ -73403,10 +71799,5 @@ ${this.generateInterpretation(metrics)}
 
     </body>
 </html>
-
-
-
-
-
 
 
